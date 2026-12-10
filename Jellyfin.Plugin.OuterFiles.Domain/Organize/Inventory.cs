@@ -40,6 +40,21 @@ public sealed record InventoryVideo(string Path, string Relative, IReadOnlyList<
 public sealed partial record Inventory(string Root, IReadOnlyList<InventoryVideo> Videos, IReadOnlyList<string> FolderMeta, IReadOnlyList<string> Fonts, IReadOnlyList<string> UnmatchedTracks, IReadOnlyList<string> Leftovers)
 {
     /// <summary>
+    /// Files of a video that lies loose in a library folder: the video files with this stem and everything named
+    /// after them (<c>X.mkv</c>, <c>X.nfo</c>, <c>X-poster.jpg</c>, <c>X.1080p.mp4</c>) and nothing else from
+    /// the library folder. A movie at the library root is not a release folder: its files are only its own.
+    /// </summary>
+    /// <param name="stem">File name of the video without extension.</param>
+    /// <param name="files">Every file of the library folder.</param>
+    /// <returns>The files of that video, sorted.</returns>
+    public static IReadOnlyList<string> Scope(string stem, IReadOnlyCollection<string> files)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(stem);
+        ArgumentNullException.ThrowIfNull(files);
+        return files.Where(f => BelongsTo(f, stem)).Order(StringComparer.Ordinal).ToList();
+    }
+
+    /// <summary>
     /// Builds the inventory of a release.
     /// </summary>
     /// <param name="root">Release root.</param>
@@ -128,6 +143,18 @@ public sealed partial record Inventory(string Root, IReadOnlyList<InventoryVideo
     }
 
     // "Show - S01E01.Part2.mkv" next to "Show - S01E01.mkv": "Show - S01E01.Part2.nfo" belongs to the longer stem.
+    // "X.mkv", "X.nfo", "X-poster.jpg", "X.1080p.mp4" belong to the video "X"; "X Vol.2.mkv" does not.
+    private static bool BelongsTo(string file, string stem)
+    {
+        var name = System.IO.Path.GetFileName(file);
+        if (!name.StartsWith(stem, StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        return name.Length == stem.Length || name[stem.Length] is '.' or '-';
+    }
+
     private static bool OwnedByLongerStem(string name, string stem, IEnumerable<string> siblings) => siblings
         .Where(s => MediaKinds.Of(s) == FileKind.Video)
         .Select(System.IO.Path.GetFileNameWithoutExtension)

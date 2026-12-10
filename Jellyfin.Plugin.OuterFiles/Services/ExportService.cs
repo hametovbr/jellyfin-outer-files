@@ -69,7 +69,7 @@ public sealed class ExportService
         {
             cancellationToken.ThrowIfCancellationRequested();
             var release = releases[i];
-            var files = _reader.Snapshot(release.Root).Select(f => Inventory.Relative(release.Root, f)).Order(StringComparer.Ordinal).ToList();
+            var files = ReleaseFiles.Of(release, _reader).Select(f => Inventory.Relative(release.Root, f)).Order(StringComparer.Ordinal).ToList();
             var source = release.IsMovie ? null : _sources.Resolve(release.Root, release.ProviderIds);
             var key = string.Join(',', release.ProviderIds.OrderBy(k => k.Key, StringComparer.Ordinal).Select(k => k.Key + "=" + k.Value))
                 + "|" + (source?.Provider ?? "any");

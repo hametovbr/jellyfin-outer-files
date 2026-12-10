@@ -48,7 +48,9 @@ public sealed record EpisodeRef(Guid Id, string Path, int? Season, int? Episode,
 /// <param name="Year">Year Jellyfin knows.</param>
 /// <param name="ProviderIds">Provider ids Jellyfin knows.</param>
 /// <param name="Videos">Videos with their stored numbers and height.</param>
-public sealed record ReleaseRef(string Root, string LibraryFolder, bool IsMovie, string Title, int? Year, IReadOnlyDictionary<string, string> ProviderIds, IReadOnlyList<ReleaseVideo> Videos);
+/// <param name="LooseStem">File name of the video when it lies loose in a library folder (one release per stem,
+/// because a library folder holds many movies); null for a release folder.</param>
+public sealed record ReleaseRef(string Root, string LibraryFolder, bool IsMovie, string Title, int? Year, IReadOnlyDictionary<string, string> ProviderIds, IReadOnlyList<ReleaseVideo> Videos, string? LooseStem = null);
 
 /// <summary>
 /// A video of a release as Jellyfin stores it.
@@ -228,23 +230,56 @@ public sealed class LibraryGateway : ILibrarySource
         var result = new List<ReleaseRef>();
         foreach (var group in items.GroupBy(v => ToRef(v)?.ReleaseRoot ?? string.Empty, StringComparer.Ordinal))
         {
-            var library = roots.FirstOrDefault(r => System.IO.Path.GetDirectoryName(group.Key) == r);
-            if (group.Key.Length == 0 || library is null)
+            if (group.Key.Length == 0)
             {
-                continue; // videos directly in a library folder, or in nested folders: not organizable as one release
+                continue;
             }
 
-            var first = group.First();
-            BaseItem owner = first is Episode e && e.Series is not null ? e.Series : first;
-            var videos = group.Select(v => new ReleaseVideo(v.Id, v.Path, v.ParentIndexNumber, v.IndexNumber, v.Height > 0 ? v.Height : null)).ToList();
-            var folderName = System.IO.Path.GetFileName(group.Key);
-            var title = owner.Name is null || owner.Name == folderName || owner.Name == System.IO.Path.GetFileNameWithoutExtension(first.Path)
-                ? ReleaseNameParser.GuessTitle(owner.Name ?? folderName)
-                : owner.Name;
-            result.Add(new ReleaseRef(group.Key, library, first is Movie, title, owner.ProductionYear, new Dictionary<string, string>(owner.ProviderIds ?? new Dictionary<string, string>(), StringComparer.OrdinalIgnoreCase), videos));
+            var library = roots.FirstOrDefault(r => System.IO.Path.GetDirectoryName(group.Key) == r);
+            if (library is not null)
+            {
+                result.Add(FolderRelease(group, library));
+                continue;
+            }
+
+            // A movie lying loose in a library folder: its file is a child of the library folder itself, and one
+            // library folder holds many movies, so each file stem is its own release (versions share a stem).
+            // Videos in folders nested deeper than one level are still not organizable as one release.
+            if (!roots.Contains(group.Key, StringComparer.Ordinal))
+            {
+                continue;
+            }
+
+            foreach (var loose in group.OfType<Movie>().GroupBy(m => System.IO.Path.GetFileNameWithoutExtension(m.Path), StringComparer.OrdinalIgnoreCase))
+            {
+                var first = loose.First();
+                var videos = loose.Select(v => new ReleaseVideo(v.Id, v.Path, v.ParentIndexNumber, v.IndexNumber, v.Height > 0 ? v.Height : null)).ToList();
+                var title = string.IsNullOrWhiteSpace(first.Name) ? ReleaseNameParser.GuessTitle(loose.Key) : first.Name!;
+                result.Add(new ReleaseRef(
+                    group.Key,
+                    group.Key,
+                    true,
+                    title,
+                    first.ProductionYear,
+                    new Dictionary<string, string>(first.ProviderIds ?? new Dictionary<string, string>(), StringComparer.OrdinalIgnoreCase),
+                    videos,
+                    loose.Key));
+            }
         }
 
-        return result.OrderBy(r => r.Root, StringComparer.Ordinal).ToList();
+        return result.OrderBy(r => r.Root, StringComparer.Ordinal).ThenBy(r => r.LooseStem, StringComparer.Ordinal).ToList();
+    }
+
+    private static ReleaseRef FolderRelease(IGrouping<string, Video> group, string library)
+    {
+        var first = group.First();
+        BaseItem owner = first is Episode e && e.Series is not null ? e.Series : first;
+        var videos = group.Select(v => new ReleaseVideo(v.Id, v.Path, v.ParentIndexNumber, v.IndexNumber, v.Height > 0 ? v.Height : null)).ToList();
+        var folderName = System.IO.Path.GetFileName(group.Key);
+        var title = owner.Name is null || owner.Name == folderName || owner.Name == System.IO.Path.GetFileNameWithoutExtension(first.Path)
+            ? ReleaseNameParser.GuessTitle(owner.Name ?? folderName)
+            : owner.Name;
+        return new ReleaseRef(group.Key, library, first is Movie, title, owner.ProductionYear, new Dictionary<string, string>(owner.ProviderIds ?? new Dictionary<string, string>(), StringComparer.OrdinalIgnoreCase), videos);
     }
 
     /// <inheritdoc />

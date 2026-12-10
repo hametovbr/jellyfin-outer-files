@@ -206,6 +206,12 @@ UI: pick a folder flagged by the analyzer (or any folder)
   6. Undo      replay the journal backwards (available until the journal is deleted)
 ```
 
+A release is a folder directly below a library root. A movie whose file lies directly in a library folder is a
+release of its own too: one per file stem (a library folder holds many movies), and its inventory is only the files
+named after that stem (`Inventory.Scope`) — never the whole library folder. `ReleaseRef.LooseStem` marks such a
+release; `Root` and `LibraryFolder` are the library folder, so the plan still moves the file into
+`{Movie Title} ({Year})`. Videos in folders nested deeper than one level are not organizable as one release.
+
 ### 7.2 Default templates (configurable)
 - Series folder: `{Series Title} ({Year})`
 - Season folder: `Season {season:00}` (specials: `Season 00`)

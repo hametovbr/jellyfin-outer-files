@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.7.0.0
+
+- **Movies lying loose in a library folder.** A video that sits directly in a library folder, without a folder of
+  its own, is a release now: the organizer lists it with the problem "the video lies in the library folder, not in
+  its own folder", analyzes only the files named after that video (`X.mkv`, `X.nfo`, `X-poster.jpg`, `X.1080p.mp4`)
+  and the plan moves it into `{Movie Title} ({Year})` together with its sidecars. Neighbouring movies, the library's
+  own metadata files and unrelated files stay untouched — a library folder is never treated as one release. Because
+  such a folder holds many movies, there is one release per file stem, so
+  `POST /OuterFiles/Organize/Analyze` takes the new `Stem` field next to `Root`. Videos in folders nested deeper
+  than one level below a library root are still not organizable as one release.
+- The empty candidates list now says what it covers: "No release needs attention: every folder follows the
+  templates and no movie lies loose in a library folder."
+
 ## 0.6.0.0
 
 - **Episode source per release.** Jellyfin keeps only the ids a series was identified with, not the provider the

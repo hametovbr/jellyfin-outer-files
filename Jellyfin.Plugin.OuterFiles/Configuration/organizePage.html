@@ -102,28 +102,28 @@
 
                 function loadCandidates() {
                     busy(call('GET', 'Organize/Candidates')).then(function (list) {
-                        if (!list.length) { $('#OfCandidates').innerHTML = 'Every release follows the templates.'; return; }
-                        var html = '<table><tr><th>Folder</th><th>Known as</th><th>Problems</th><th></th></tr>';
+                        if (!list.length) { $('#OfCandidates').innerHTML = 'No release needs attention: every folder follows the templates and no movie lies loose in a library folder.'; return; }
+                        var html = '<table><tr><th>Folder / file</th><th>Known as</th><th>Problems</th><th></th></tr>';
                         list.forEach(function (c, i) {
-                            html += '<tr><td><code>' + esc(c.Name) + '</code><div class="of-dim">' + c.Videos + (c.IsMovie ? ' file(s), movie' : ' videos') + '</div></td><td>' + esc(c.Title) + (c.Year ? ' (' + c.Year + ')' : '') + '</td><td>' + c.Problems.map(esc).join('<br/>') +
-                                '</td><td><button is="emby-button" type="button" class="raised emby-button" data-root="' + esc(c.Root) + '"><span>Organize</span></button></td></tr>';
+                            html += '<tr><td><code>' + esc(c.Name) + '</code><div class="of-dim">' + esc(c.Root) + (c.Stem ? ', loose' : '') + (c.IsMovie ? ' \u00b7 ' + c.Videos + ' file(s)' : ' \u00b7 ' + c.Videos + ' videos') + '</div></td><td>' + esc(c.Title) + (c.Year ? ' (' + c.Year + ')' : '') + '</td><td>' + c.Problems.map(esc).join('<br/>') +
+                                '</td><td><button is="emby-button" type="button" class="raised emby-button" data-root="' + esc(c.Root) + '" data-stem="' + esc(c.Stem || '') + '"><span>Organize</span></button></td></tr>';
                         });
                         $('#OfCandidates').innerHTML = html + '</table>';
                         page.querySelectorAll('#OfCandidates button[data-root]').forEach(function (b) {
-                            b.addEventListener('click', function () { analyze(b.getAttribute('data-root')); });
+                            b.addEventListener('click', function () { analyze(b.getAttribute('data-root'), b.getAttribute('data-stem') || null); });
                         });
                     });
                 }
 
-                function analyze(root) {
-                    busy(call('POST', 'Organize/Analyze', { Root: root })).then(showAnalysis);
+                function analyze(root, stem) {
+                    busy(call('POST', 'Organize/Analyze', { Root: root, Stem: stem || null })).then(showAnalysis);
                 }
 
                 function showAnalysis(a) {
                     state.analysis = a; state.plan = null;
                     $('#OfPlanBox').style.display = 'none';
                     $('#OfAnalysisBox').style.display = '';
-                    $('#OfRoot').innerHTML = '<code>' + esc(a.Root) + '</code>';
+                    $('#OfRoot').innerHTML = '<code>' + esc(a.Root) + (a.Stem ? ' / ' + esc(a.Stem) : '') + '</code>';
                     $('#OfTitle').value = a.Title || '';
                     $('#OfYear').value = a.Year || '';
                     if (!$('#OfIds').value || $('#OfIds').getAttribute('data-root') !== a.Root) { $('#OfIds').value = idsText(a.ProviderIds); $('#OfIds').setAttribute('data-root', a.Root); }

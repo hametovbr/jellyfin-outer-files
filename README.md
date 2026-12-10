@@ -69,7 +69,8 @@ such nfo files (delete them, organize the release, or turn that library option o
 Dashboard → **Outer Files: Organize**:
 
 1. **Releases that need attention** lists folders off the templates, with unnumbered or duplicate episodes,
-   videos outside season folders or tracks in sub folders.
+   videos outside season folders or tracks in sub folders — and movies whose file lies directly in a library
+   folder, without a folder of their own (analyzed per file stem, so the other movies of that folder are left alone).
 2. **Organize** opens the analysis: one row per video with the proposed action (episode, special, extra,
    movie, skip), season, episode and the reason. Search the metadata providers to pick the right series;
    episode titles are fetched with its ids. The **episode source** is one provider per release (TMDb by default);
@@ -122,7 +123,7 @@ All endpoints require an administrator.
 | `POST /OuterFiles/Links/Reconcile` | queue a link run |
 | `GET /OuterFiles/Journal` | applied operations |
 | `GET /OuterFiles/Organize/Candidates` | releases off the templates |
-| `POST /OuterFiles/Organize/Analyze` `{Root}` | analysis and proposals |
+| `POST /OuterFiles/Organize/Analyze` `{Root, Stem}` | analysis and proposals (`Stem` only for a movie lying loose in a library folder) |
 | `GET /OuterFiles/Organize/Search?name=&isMovie=&year=` | metadata search |
 | `POST /OuterFiles/Organize/Absolute` `{SessionId, ProviderIds}` | re-propose absolute numbers by season sizes |
 | `POST /OuterFiles/Organize/Source` `{Root, Provider}` | store/clear the episode source choice for a release |

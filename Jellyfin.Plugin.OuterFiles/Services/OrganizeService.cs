@@ -79,9 +79,15 @@ public sealed class OrganizeService
         foreach (var release in _library.Releases())
         {
             var problems = new List<string>();
-            if (movedOut.Any(m => PlanValidator.IsInside(m.Source, release.Root) && !PlanValidator.IsInside(m.Target, release.Root)))
+            var loose = release.LooseStem is not null;
+            if (!loose && movedOut.Any(m => PlanValidator.IsInside(m.Source, release.Root) && !PlanValidator.IsInside(m.Target, release.Root)))
             {
                 problems.Add("leftovers of a release organized earlier (skipped copies)");
+            }
+
+            if (loose)
+            {
+                problems.Add("the video lies in the library folder, not in its own folder");
             }
 
             var expectedRoot = Path.Combine(release.LibraryFolder, NameTemplate.Render(release.IsMovie ? templates.MovieFolder : templates.SeriesFolder, new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
@@ -92,7 +98,7 @@ public sealed class OrganizeService
             }));
             // The folder name alone is not a reason to list a release: Jellyfin's title may be localized
             // ("Мстители: Эра Альтрона") while the folder is fine. It is shown next to real problems.
-            var folderDiffers = !string.Equals(expectedRoot, release.Root, StringComparison.Ordinal);
+            var folderDiffers = !loose && !string.Equals(expectedRoot, release.Root, StringComparison.Ordinal);
 
             if (!release.IsMovie)
             {
@@ -115,7 +121,7 @@ public sealed class OrganizeService
                 }
             }
 
-            var inventory = Inventory.Build(release.Root, _reader.Snapshot(release.Root));
+            var inventory = Inventory.Build(release.Root, ReleaseFiles.Of(release, _reader));
             var outer = inventory.Videos.Sum(v => v.OuterTracks.Count);
             if (outer > 0)
             {
@@ -137,7 +143,15 @@ public sealed class OrganizeService
                     problems.Add("folder name differs from the template");
                 }
 
-                result.Add(new Candidate(release.Root, Path.GetFileName(release.Root), release.IsMovie, release.Title, release.Year, release.Videos.Count, problems));
+                result.Add(new Candidate(
+                    release.Root,
+                    loose ? release.LooseStem! : Path.GetFileName(release.Root),
+                    release.IsMovie,
+                    release.Title,
+                    release.Year,
+                    release.Videos.Count,
+                    problems,
+                    release.LooseStem));
             }
         }
 
@@ -145,19 +159,23 @@ public sealed class OrganizeService
     }
 
     /// <summary>
-    /// Analyzes a release folder and proposes a mapping.
+    /// Analyzes a release and proposes a mapping.
     /// </summary>
-    /// <param name="root">Release folder.</param>
-    /// <returns>The analysis, or null when the folder is not a known release.</returns>
-    public Analysis? Analyze(string root)
+    /// <param name="root">Release folder, or the library folder of a movie that lies loose in it.</param>
+    /// <param name="stem">File name of that movie without extension; null for a release folder.</param>
+    /// <returns>The analysis, or null when it is not a known release.</returns>
+    public Analysis? Analyze(string root, string? stem = null)
     {
-        var release = _library.Releases().FirstOrDefault(r => string.Equals(r.Root, root.TrimEnd('/', '\\'), StringComparison.Ordinal));
+        var normalized = root.TrimEnd('/', '\\');
+        var release = stem is null
+            ? _library.Releases().FirstOrDefault(r => r.LooseStem is null && string.Equals(r.Root, normalized, StringComparison.Ordinal))
+            : _library.Releases().FirstOrDefault(r => r.LooseStem is not null && string.Equals(r.Root, normalized, StringComparison.Ordinal) && string.Equals(r.LooseStem, stem, StringComparison.OrdinalIgnoreCase));
         if (release is null)
         {
             return null;
         }
 
-        var inventory = Inventory.Build(release.Root, _reader.Snapshot(release.Root));
+        var inventory = Inventory.Build(release.Root, ReleaseFiles.Of(release, _reader));
         var heights = release.Videos.Where(v => v.Height is not null).ToDictionary(v => v.Path, v => v.Height!.Value, StringComparer.Ordinal);
         var decisions = release.IsMovie ? ProposeMovie(inventory, heights) : EpisodeMapper.Propose(inventory, null, heights);
         var source = release.IsMovie ? null : _sources.Resolve(release.Root, release.ProviderIds);
@@ -493,7 +511,7 @@ public sealed class OrganizeService
     /// <returns>Null on success, else the reason it was not done.</returns>
     public string? SaveSource(string root, string? provider)
     {
-        var release = _library.Releases().FirstOrDefault(r => string.Equals(r.Root, root.TrimEnd('/', '\\'), StringComparison.Ordinal));
+        var release = _library.Releases().FirstOrDefault(r => r.LooseStem is null && string.Equals(r.Root, root.TrimEnd('/', '\\'), StringComparison.Ordinal));
         return release is null ? "Not a known release folder." : _sources.Save(release.Root, provider);
     }
 
@@ -596,7 +614,8 @@ public sealed class OrganizeService
                 Inventory.Leftovers.Select(f => Domain.Organize.Inventory.Relative(Release.Root, f)).ToList(),
                 seasonCounts ?? [],
                 source ?? Source,
-                providers ?? []);
+                providers ?? [],
+                Release.LooseStem);
         }
     }
 }
@@ -609,7 +628,8 @@ public sealed class OrganizeService
 /// <param name="Year">Year Jellyfin knows.</param>
 /// <param name="Videos">Number of videos.</param>
 /// <param name="Problems">What is wrong.</param>
-public sealed record Candidate(string Root, string Name, bool IsMovie, string Title, int? Year, int Videos, IReadOnlyList<string> Problems);
+/// <param name="Stem">File name of the movie without extension when it lies loose in the library folder.</param>
+public sealed record Candidate(string Root, string Name, bool IsMovie, string Title, int? Year, int Videos, IReadOnlyList<string> Problems, string? Stem = null);
 
 /// <summary>Analysis of a release.</summary>
 /// <param name="SessionId">Session.</param>
@@ -624,7 +644,8 @@ public sealed record Candidate(string Root, string Name, bool IsMovie, string Ti
 /// <param name="SeasonCounts">Episodes per season used for absolute numbers.</param>
 /// <param name="Source">Episode source of the release (provider and whether chosen or defaulted).</param>
 /// <param name="Providers">Installed providers that can return episode lists.</param>
-public sealed record Analysis(string SessionId, string Root, bool IsMovie, string Title, int? Year, IReadOnlyDictionary<string, string> ProviderIds, IReadOnlyList<AnalysisRow> Rows, IReadOnlyList<string> UnmatchedTracks, IReadOnlyList<string> Leftovers, IReadOnlyList<int> SeasonCounts, EpisodeSource? Source = null, IReadOnlyList<string>? Providers = null);
+/// <param name="Stem">File name of the movie without extension when it lies loose in the library folder.</param>
+public sealed record Analysis(string SessionId, string Root, bool IsMovie, string Title, int? Year, IReadOnlyDictionary<string, string> ProviderIds, IReadOnlyList<AnalysisRow> Rows, IReadOnlyList<string> UnmatchedTracks, IReadOnlyList<string> Leftovers, IReadOnlyList<int> SeasonCounts, EpisodeSource? Source = null, IReadOnlyList<string>? Providers = null, string? Stem = null);
 
 /// <summary>One video of an analysis.</summary>
 /// <param name="Relative">Path relative to the release folder.</param>

@@ -45,7 +45,7 @@ public class OrganizeController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public ActionResult<Analysis> Analyze([FromBody, Required] AnalyzeBody body)
     {
-        var analysis = _organize.Analyze(body.Root);
+        var analysis = _organize.Analyze(body.Root, body.Stem);
         return analysis is null ? NotFound() : Ok(analysis);
     }
 
@@ -121,8 +121,9 @@ public class OrganizeController : ControllerBase
 }
 
 /// <summary>Body of Analyze.</summary>
-/// <param name="Root">Release folder.</param>
-public sealed record AnalyzeBody(string Root);
+/// <param name="Root">Release folder, or the library folder of a movie that lies loose in it.</param>
+/// <param name="Stem">File name of that movie without extension; null for a release folder.</param>
+public sealed record AnalyzeBody(string Root, string? Stem = null);
 
 /// <summary>Body of Absolute.</summary>
 /// <param name="SessionId">Session.</param>
