@@ -11,7 +11,7 @@
     "versions": [
       {
         "version": "0.7.0.0",
-        "changelog": "0.5.0: diagnostic export (scheduled task \"Export releases and episode lists\", GET /OuterFiles/Export): every release with its files and the episode lists of its metadata source in one file. Changes nothing.\n",
+        "changelog": "0.7.0: a movie lying loose in a library folder is a release: the organizer lists it, analyzes only the files named after that video and moves it into \"{Movie Title} ({Year})\" with its sidecars; Analyze takes the new Stem field. Also: a clear empty-state text.\n",
         "targetAbi": "12.4.0.0",
         "sourceUrl": "https://github.com/hametovbr/jellyfin-outer-files/releases/download/v0.7.0/outer-files_0.7.0.0.zip",
         "checksum": "b78fd6c4c1a4b887db73b9fd901dd415",

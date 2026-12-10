@@ -20,5 +20,6 @@ artifacts:
   - "Jellyfin.Plugin.OuterFiles.dll"
   - "Jellyfin.Plugin.OuterFiles.Domain.dll"
 changelog: >
-  0.5.0: diagnostic export (scheduled task "Export releases and episode lists", GET /OuterFiles/Export):
-  every release with its files and the episode lists of its metadata source in one file. Changes nothing.
+  0.7.0: a movie lying loose in a library folder is a release: the organizer lists it, analyzes only the
+  files named after that video and moves it into "{Movie Title} ({Year})" with its sidecars; Analyze takes
+  the new Stem field. Also: a clear empty-state text.
