@@ -10,6 +10,14 @@
     "imageUrl": "https://raw.githubusercontent.com/hametovbr/jellyfin-outer-files/main/thumb.png",
     "versions": [
       {
+        "version": "0.8.1.0",
+        "changelog": "0.8.1: the single Outer Files page boots reliably from both the Jellyfin page event and a standard window pageshow fallback (useful for embedded page loaders). Includes 0.8.0: stale-folder cleanup (metadata-only library folders move to .outer-files-trash through a journaled, undoable plan; new MoveDirectory operation and /OuterFiles/Cleanup endpoints); one admin page with tabs (Organize, Stale folders, Settings, Journal), search-first metadata selection, explicit numbering modes, responsive file rows and inline confirmations; provider ids follow the release stem; source changes apply to the next proposal and plan.\n",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/hametovbr/jellyfin-outer-files/releases/download/v0.8.1/outer-files_0.8.1.0.zip",
+        "checksum": "ce135376dce0569d696e95dbd0b62a27",
+        "timestamp": "2026-12-28T00:14:53Z"
+      },
+      {
         "version": "0.8.0.0",
         "changelog": "0.8.0: stale-folder cleanup (metadata-only library folders move to .outer-files-trash with a journaled, undoable plan; new MoveDirectory operation and /OuterFiles/Cleanup endpoints); one admin page with tabs (Organize, Stale folders, Settings, Journal), search-first metadata selection, explicit numbering modes, responsive file rows and inline confirmations; provider ids follow the release stem; source changes apply to the next proposal and plan.\n",
         "targetAbi": "12.4.0.0",
