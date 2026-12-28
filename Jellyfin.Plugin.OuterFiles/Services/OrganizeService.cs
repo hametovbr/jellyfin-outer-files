@@ -201,11 +201,13 @@ public sealed class OrganizeService
             return null;
         }
 
+        var source = _sources.Resolve(session.Release.Root, session.Release.ProviderIds);
+        session.Source = source;
         var counts = new List<int>();
         for (var season = 1; season <= 60 && !cancellationToken.IsCancellationRequested; season++)
         {
             var count = 0;
-            while (count < 500 && await _metadata.EpisodeTitleAsync(seriesIds, season, count + 1, config.TitleLanguage, session.Source?.Provider, cancellationToken).ConfigureAwait(false) is not null)
+            while (count < 500 && await _metadata.EpisodeTitleAsync(seriesIds, season, count + 1, config.TitleLanguage, source?.Provider, cancellationToken).ConfigureAwait(false) is not null)
             {
                 count++;
             }
@@ -218,7 +220,7 @@ public sealed class OrganizeService
             counts.Add(count);
         }
 
-        return session.View(EpisodeMapper.Propose(session.Inventory, counts, session.Heights), counts);
+        return session.View(EpisodeMapper.Propose(session.Inventory, counts, session.Heights), counts, source);
     }
 
     /// <summary>
@@ -238,6 +240,8 @@ public sealed class OrganizeService
             return null;
         }
 
+        var source = _sources.Resolve(session.Release.Root, session.Release.ProviderIds);
+        session.Source = source;
         var files = session.Inventory.Videos.Select(v => (v.Path, v.Stem)).ToList();
         var languages = new List<string> { config.TitleLanguage };
         if (files.Any(f => TitleMatcher.TitleOf(f.Stem) is { } t && t.Title.Any(c => c is >= '\u0400' and <= '\u04FF')))
@@ -252,7 +256,7 @@ public sealed class OrganizeService
             // Specials are numbered with gaps (S00E17, S00E19): stop after several misses in a row.
             for (int episode = 1, misses = 0; episode <= 200 && misses < 6 && !cancellationToken.IsCancellationRequested; episode++)
             {
-                var title = await _metadata.EpisodeTitleAsync(seriesIds, 0, episode, language, session.Source?.Provider, cancellationToken).ConfigureAwait(false);
+                var title = await _metadata.EpisodeTitleAsync(seriesIds, 0, episode, language, source?.Provider, cancellationToken).ConfigureAwait(false);
                 misses = title is null ? misses + 1 : 0;
                 if (title is not null)
                 {
@@ -264,7 +268,7 @@ public sealed class OrganizeService
             for (var season = 1; season <= 60 && !cancellationToken.IsCancellationRequested; season++)
             {
                 var count = 0;
-                while (count < 500 && await _metadata.EpisodeTitleAsync(seriesIds, season, count + 1, language, session.Source?.Provider, cancellationToken).ConfigureAwait(false) is { } title)
+                while (count < 500 && await _metadata.EpisodeTitleAsync(seriesIds, season, count + 1, language, source?.Provider, cancellationToken).ConfigureAwait(false) is { } title)
                 {
                     count++;
                     catalog.Add(new CatalogEpisode(season, count, title));
@@ -288,12 +292,12 @@ public sealed class OrganizeService
         {
             // Nothing to match against (no ids, no provider reachable): keep the usual proposal.
             _logger.LogWarning("Outer Files: no episode titles found for {Ids}", string.Join(", ", seriesIds.Select(kv => kv.Key + "=" + kv.Value)));
-            return session.View(EpisodeMapper.Propose(session.Inventory, null, session.Heights), counts);
+            return session.View(EpisodeMapper.Propose(session.Inventory, null, session.Heights), counts, source);
         }
 
         var matches = TitleMatcher.Match(files, catalog);
         var known = catalog.Select(c => (c.Season, c.Episode)).ToHashSet();
-        return session.View(EpisodeMapper.ProposeByTitles(session.Inventory, matches, session.Heights, known), counts);
+        return session.View(EpisodeMapper.ProposeByTitles(session.Inventory, matches, session.Heights, known), counts, source);
     }
 
     /// <summary>
@@ -327,6 +331,8 @@ public sealed class OrganizeService
             return null;
         }
 
+        var source = _sources.Resolve(session.Release.Root, session.Release.ProviderIds);
+        session.Source = source;
         var inventory = session.Inventory;
         var byRelative = inventory.Videos.ToDictionary(v => v.Relative, v => v.Path, StringComparer.Ordinal);
         var decisions = request.Rows
@@ -346,7 +352,7 @@ public sealed class OrganizeService
             foreach (var d in decisions.Where(d => d.Action is RowAction.Episode or RowAction.Special && d.Episode is not null))
             {
                 var season = d.Action == RowAction.Special ? 0 : d.Season ?? 1;
-                var title = await _metadata.EpisodeTitleAsync(request.ProviderIds, season, d.Episode!.Value, config.TitleLanguage, session.Source?.Provider, cancellationToken).ConfigureAwait(false);
+                var title = await _metadata.EpisodeTitleAsync(request.ProviderIds, season, d.Episode!.Value, config.TitleLanguage, source?.Provider, cancellationToken).ConfigureAwait(false);
                 if (title is null)
                 {
                     missingTitles.Add($"S{season:00}E{d.Episode:00}");
@@ -581,7 +587,7 @@ public sealed class OrganizeService
 
         public Dictionary<string, int> Heights { get; } = heights;
 
-        public EpisodeSource? Source { get; } = source;
+        public EpisodeSource? Source { get; set; } = source;
 
         public RenamePlan? Plan { get; set; }
 

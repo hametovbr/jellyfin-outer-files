@@ -87,6 +87,12 @@ Dashboard → **Outer Files: Organize**:
 5. **Journal → Undo** puts everything back. Folders Jellyfin saved its own metadata into after organizing
    are kept and listed; an interrupted run can simply be undone or applied again.
 
+Jellyfin's "Save artwork and metadata into media folders" writes `.nfo`/artwork into old folders too, so an
+organize run can leave a folder that no longer has video. The **Stale folders** tab finds top-level library
+folders that hold no media — only metadata (or nothing) — and moves the selected ones to
+`<library>/.outer-files-trash/<timestamp>/` with a journaled, undoable plan. Unknown files keep a folder out
+of the list; nothing is deleted.
+
 What moves with a video: adjacent subtitles/audio (renamed to the same normalized suffixes) and
 `-thumb.jpg`; tracks from sub folders (next to the
 video, under Jellyfin-readable names, so the organized folder needs no links); specials to `Season 00`;
@@ -129,7 +135,10 @@ All endpoints require an administrator.
 | `POST /OuterFiles/Organize/Source` `{Root, Provider}` | store/clear the episode source choice for a release |
 | `POST /OuterFiles/Organize/Plan` | build and validate the plan |
 | `POST /OuterFiles/Organize/Apply` `{SessionId, Hash}` | apply the reviewed plan |
-| `POST /OuterFiles/Organize/Undo/{journalId}` | undo |
+| `POST /OuterFiles/Organize/Undo/{journalId}` | undo an organize or cleanup run |
+| `GET /OuterFiles/Cleanup/Stale` | top-level library folders that contain no media |
+| `POST /OuterFiles/Cleanup/Plan` `{Paths}` | build a quarantine plan for all or selected stale folders |
+| `POST /OuterFiles/Cleanup/Apply` `{SessionId, Hash}` | move the reviewed stale folders to `.outer-files-trash` |
 
 ## Development
 

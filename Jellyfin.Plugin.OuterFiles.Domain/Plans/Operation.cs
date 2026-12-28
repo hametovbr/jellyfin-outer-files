@@ -11,6 +11,7 @@ namespace Jellyfin.Plugin.OuterFiles.Domain.Plans;
 [JsonDerivedType(typeof(CreateDirectory), "mkdir")]
 [JsonDerivedType(typeof(RemoveEmptyDirectory), "rmdir")]
 [JsonDerivedType(typeof(MoveFile), "move")]
+[JsonDerivedType(typeof(MoveDirectory), "move-dir")]
 [JsonDerivedType(typeof(CreateSymlink), "link")]
 [JsonDerivedType(typeof(RemoveSymlink), "unlink")]
 public abstract record Operation(string Reason)
@@ -78,6 +79,22 @@ public sealed record MoveFile(string Source, string Target, string Reason) : Ope
 
     /// <inheritdoc />
     public override Operation Inverse() => new MoveFile(Target, Source, "undo: " + Reason);
+}
+
+/// <summary>Moves (renames) a directory. Never overwrites: the target must not exist.</summary>
+/// <param name="Source">Absolute source directory path.</param>
+/// <param name="Target">Absolute target directory path.</param>
+/// <param name="Reason">Why.</param>
+public sealed record MoveDirectory(string Source, string Target, string Reason) : Operation(Reason)
+{
+    /// <inheritdoc />
+    public override IReadOnlyList<string> Writes => [Target];
+
+    /// <inheritdoc />
+    public override IReadOnlyList<string> Reads => [Source];
+
+    /// <inheritdoc />
+    public override Operation Inverse() => new MoveDirectory(Target, Source, "undo: " + Reason);
 }
 
 /// <summary>Creates a symbolic link to a file.</summary>

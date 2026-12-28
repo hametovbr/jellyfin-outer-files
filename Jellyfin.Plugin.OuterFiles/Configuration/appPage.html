@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Outer Files</title>
+</head>
+<body>
+    <div id="OuterFilesPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox,emby-select">
+        <style>
+            #OuterFilesPage {
+                --of-space-1: 4px;
+                --of-space-2: 8px;
+                --of-space-3: 12px;
+                --of-space-4: 16px;
+                --of-space-5: 24px;
+                --of-space-6: 32px;
+                --of-space-7: 48px;
+                --of-max: 1168px;
+                --of-radius: 12px;
+                --of-radius-sm: 8px;
+                --of-surface: var(--jf-palette-background-paper, rgba(128, 128, 128, 0.8));
+                --of-surface-2: var(--jf-palette-background-default, rgba(128, 128, 128, 0.55));
+                --of-text: var(--jf-palette-text-primary, inherit);
+                --of-text-dim: var(--jf-palette-text-secondary, rgba(128, 128, 128, 0.85));
+                --of-border: var(--jf-palette-divider, rgba(128, 128, 128, 0.35));
+                --of-primary: var(--jf-palette-primary-main, #4f759b);
+                --of-primary-contrast: var(--jf-palette-primary-contrastText, #ffffff);
+                --of-error: var(--jf-palette-error-main, #b3261e);
+                --of-success: #2e7d32;
+            }
+
+            #OuterFilesPage *,
+            #OuterFilesPage *::before,
+            #OuterFilesPage *::after { box-sizing: border-box; }
+            #OuterFilesPage [hidden] { display: none !important; }
+
+            #OuterFilesPage .of-shell { max-width: var(--of-max); margin: 0 auto; padding: var(--of-space-4); color: var(--of-text); }
+            #OuterFilesPage .of-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--of-space-3); margin-bottom: var(--of-space-4); }
+            #OuterFilesPage .of-title { margin: 0 0 var(--of-space-1); }
+            #OuterFilesPage .of-header-meta { font-size: 0.9em; overflow-wrap: anywhere; }
+            #OuterFilesPage .of-tabs { display: flex; flex-wrap: wrap; gap: var(--of-space-1); border-bottom: 1px solid var(--of-border); margin-bottom: var(--of-space-4); }
+            #OuterFilesPage .of-tab { appearance: none; background: transparent; border: 0; border-bottom: 3px solid transparent; color: var(--of-text-dim); cursor: pointer; font: inherit; font-weight: 600; min-height: 44px; padding: var(--of-space-2) var(--of-space-4); }
+            #OuterFilesPage .of-tab:hover { color: var(--of-text); background: rgba(128, 128, 128, 0.12); }
+            #OuterFilesPage .of-tab.is-active { color: var(--of-primary); border-bottom-color: var(--of-primary); }
+            #OuterFilesPage .of-tab:focus-visible,
+            #OuterFilesPage button:focus-visible,
+            #OuterFilesPage input:focus-visible,
+            #OuterFilesPage select:focus-visible,
+            #OuterFilesPage summary:focus-visible { outline: 2px solid var(--of-primary); outline-offset: 2px; }
+            #OuterFilesPage .of-card { background: var(--of-surface); border: 1px solid var(--of-border); border-radius: var(--of-radius); padding: var(--of-space-4); margin-bottom: var(--of-space-4); }
+            #OuterFilesPage .of-subcard { background: var(--of-surface-2); border: 1px solid var(--of-border); border-radius: var(--of-radius-sm); padding: var(--of-space-4); margin: var(--of-space-4) 0; }
+            #OuterFilesPage .of-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--of-space-5); align-items: start; }
+            #OuterFilesPage .of-detail { min-width: 0; }
+            #OuterFilesPage .of-h3 { margin: 0 0 var(--of-space-2); font-size: 1.15em; }
+            #OuterFilesPage .of-h4 { margin: 0 0 var(--of-space-2); font-size: 1em; }
+            #OuterFilesPage .of-dim { color: var(--of-text-dim); font-size: 0.9em; }
+            #OuterFilesPage .of-path { color: inherit; overflow-wrap: anywhere; word-break: break-word; }
+            #OuterFilesPage .of-row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--of-space-2); margin-bottom: var(--of-space-2); }
+            #OuterFilesPage .of-actions-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--of-space-2); margin-top: var(--of-space-3); }
+            #OuterFilesPage .of-search-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--of-space-2); }
+            #OuterFilesPage .of-grow { flex: 1 1 14rem; min-width: 0; }
+            #OuterFilesPage .of-align-end { align-self: flex-end; }
+            #OuterFilesPage .of-grid-2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--of-space-3); margin-top: var(--of-space-3); }
+            #OuterFilesPage .of-field { display: flex; flex-direction: column; gap: var(--of-space-1); min-width: 0; }
+            #OuterFilesPage .of-field > span { color: var(--of-text-dim); font-size: 0.82em; font-weight: 600; }
+            #OuterFilesPage .of-field input,
+            #OuterFilesPage .of-field select { width: 100%; min-width: 0; min-height: 44px; padding: var(--of-space-2); font: inherit; color: var(--of-text); background: var(--of-surface); border: 1px solid var(--of-border); border-radius: var(--of-radius-sm); }
+            #OuterFilesPage .of-field input[type="number"] { text-align: right; }
+            #OuterFilesPage .of-check { display: inline-flex; align-items: center; gap: var(--of-space-2); min-height: 44px; cursor: pointer; }
+            #OuterFilesPage .of-check input { width: 20px; height: 20px; flex: 0 0 auto; }
+            #OuterFilesPage .of-chip { display: inline-flex; align-items: center; padding: 2px var(--of-space-2); border-radius: 999px; font-size: 0.78em; font-weight: 600; background: rgba(128, 128, 128, 0.22); color: var(--of-text); }
+            #OuterFilesPage .of-chip-warn { background: rgba(255, 179, 0, 0.22); }
+            #OuterFilesPage .of-chip-error { background: rgba(179, 38, 30, 0.25); color: var(--of-text); }
+            #OuterFilesPage .of-chip-ok { background: rgba(46, 125, 50, 0.25); }
+            #OuterFilesPage .of-chips { display: flex; flex-wrap: wrap; gap: var(--of-space-1); }
+            #OuterFilesPage .of-inline-status { min-height: 1.2em; margin-top: var(--of-space-2); font-size: 0.92em; overflow-wrap: anywhere; }
+            #OuterFilesPage .of-inline-status.of-ok { color: var(--of-success); }
+            #OuterFilesPage .of-inline-status.of-error { color: var(--of-error); }
+            #OuterFilesPage .of-status { min-height: 1.2em; margin-bottom: var(--of-space-3); font-size: 0.92em; overflow-wrap: anywhere; }
+            #OuterFilesPage .of-status.of-ok { color: var(--of-success); }
+            #OuterFilesPage .of-status.of-error { color: var(--of-error); }
+            #OuterFilesPage .of-empty,
+            #OuterFilesPage .of-empty-block { color: var(--of-text-dim); padding: var(--of-space-4); border: 1px dashed var(--of-border); border-radius: var(--of-radius-sm); }
+            #OuterFilesPage .of-list-wrap { margin-top: var(--of-space-2); }
+            #OuterFilesPage .of-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--of-space-2); }
+            #OuterFilesPage .of-list-item { list-style: none; }
+            #OuterFilesPage .of-candidate { display: flex; flex-direction: column; align-items: flex-start; gap: var(--of-space-1); width: 100%; min-height: 44px; padding: var(--of-space-3); text-align: left; font: inherit; color: inherit; background: var(--of-surface-2); border: 1px solid var(--of-border); border-radius: var(--of-radius-sm); cursor: pointer; }
+            #OuterFilesPage .of-candidate:hover { border-color: var(--of-primary); }
+            #OuterFilesPage .of-candidate-name { font-weight: 700; overflow-wrap: anywhere; }
+            #OuterFilesPage .of-hit { display: flex; flex-direction: column; align-items: flex-start; gap: var(--of-space-1); width: 100%; min-height: 44px; padding: var(--of-space-3); text-align: left; font: inherit; color: inherit; background: var(--of-surface-2); border: 1px solid var(--of-border); border-radius: var(--of-radius-sm); cursor: pointer; }
+            #OuterFilesPage .of-hit:hover { border-color: var(--of-primary); }
+            #OuterFilesPage .of-hit-title { font-weight: 700; }
+            #OuterFilesPage .of-hits { margin-top: var(--of-space-3); }
+            #OuterFilesPage .of-details { margin-top: var(--of-space-3); }
+            #OuterFilesPage .of-details > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--of-text); font-weight: 600; }
+            #OuterFilesPage .of-list-plain { margin: var(--of-space-2) 0 0; padding-left: var(--of-space-5); display: flex; flex-direction: column; gap: var(--of-space-1); overflow-wrap: anywhere; }
+            #OuterFilesPage .of-file-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--of-space-2); padding: var(--of-space-3); border: 1px solid var(--of-border); border-radius: var(--of-radius-sm); margin-top: var(--of-space-2); background: var(--of-surface-2); }
+            #OuterFilesPage .of-file-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+            #OuterFilesPage .of-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--of-space-2); align-items: start; }
+            #OuterFilesPage .of-fields .of-reason { grid-column: 1 / -1; }
+            #OuterFilesPage .of-fields .of-s,
+            #OuterFilesPage .of-fields .of-e,
+            #OuterFilesPage .of-fields .of-end,
+            #OuterFilesPage .of-fields .of-part { text-align: right; }
+            #OuterFilesPage .of-radio-group { display: flex; flex-direction: column; gap: var(--of-space-1); margin-top: var(--of-space-1); }
+            #OuterFilesPage .of-radio { display: inline-flex; align-items: center; gap: var(--of-space-2); min-height: 36px; cursor: pointer; }
+            #OuterFilesPage .of-radio input { width: 18px; height: 18px; }
+            #OuterFilesPage .of-summary { display: flex; flex-wrap: wrap; gap: var(--of-space-2); align-items: center; margin-bottom: var(--of-space-2); }
+            #OuterFilesPage .of-move-list { list-style: none; margin: var(--of-space-2) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--of-space-2); }
+            #OuterFilesPage .of-move { display: flex; flex-wrap: wrap; align-items: center; gap: var(--of-space-2); padding: var(--of-space-2); border: 1px solid var(--of-border); border-radius: var(--of-radius-sm); background: var(--of-surface); font-size: 0.9em; }
+            #OuterFilesPage .of-move-arrow { color: var(--of-text-dim); }
+            #OuterFilesPage .of-confirm { margin-top: var(--of-space-3); padding: var(--of-space-3); border: 1px solid var(--of-primary); border-radius: var(--of-radius-sm); background: rgba(128, 128, 128, 0.12); }
+            #OuterFilesPage .of-confirm-text { margin-bottom: var(--of-space-2); overflow-wrap: anywhere; }
+            #OuterFilesPage .of-result { border-left: 4px solid var(--of-primary); }
+            #OuterFilesPage .of-result-ok { border-left-color: var(--of-success); }
+            #OuterFilesPage .of-result-error { border-left-color: var(--of-error); }
+            #OuterFilesPage .of-stale-item { border: 1px solid var(--of-border); border-radius: var(--of-radius-sm); background: var(--of-surface-2); padding: var(--of-space-1) var(--of-space-3); }
+            #OuterFilesPage .of-stale-check { width: 100%; }
+            #OuterFilesPage .of-stale-text { display: flex; flex-direction: column; min-width: 0; }
+            #OuterFilesPage .of-journal-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--of-space-2); align-items: start; padding: var(--of-space-3); border: 1px solid var(--of-border); border-radius: var(--of-radius-sm); background: var(--of-surface-2); }
+            #OuterFilesPage .of-journal-main { display: flex; flex-wrap: wrap; gap: var(--of-space-2); align-items: center; min-width: 0; }
+            #OuterFilesPage .of-journal-title { font-weight: 600; overflow-wrap: anywhere; }
+            #OuterFilesPage .of-journal-item .of-confirm-slot { grid-column: 1 / -1; }
+            #OuterFilesPage .of-templates { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--of-space-3); margin-top: var(--of-space-3); }
+            #OuterFilesPage .of-check-row { display: flex; flex-direction: column; gap: var(--of-space-1); margin-bottom: var(--of-space-2); }
+            #OuterFilesPage .of-status-block { margin-top: var(--of-space-3); overflow-wrap: anywhere; }
+            #OuterFilesPage .of-shell button { min-height: 44px; }
+
+            @media (min-width: 600px) {
+                #OuterFilesPage .of-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+                #OuterFilesPage .of-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+                #OuterFilesPage .of-fields .of-reason { grid-column: auto; }
+            }
+
+            @media (min-width: 840px) {
+                #OuterFilesPage .of-shell { padding: var(--of-space-5); }
+                #OuterFilesPage .of-layout { grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); }
+                #OuterFilesPage .of-candidates-card { position: sticky; top: var(--of-space-4); max-height: calc(100vh - var(--of-space-6)); overflow: auto; }
+                #OuterFilesPage .of-fields { grid-template-columns: repeat(6, minmax(0, 1fr)) minmax(8rem, 1.4fr); align-items: end; }
+                #OuterFilesPage .of-templates { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            }
+        </style>
+
+        <div data-role="content" class="of-shell">
+            <header class="of-header">
+                <div>
+                    <h2 class="sectionTitle of-title">Outer Files</h2>
+                    <div id="OfHeaderMeta" class="of-dim of-header-meta">Loading status…</div>
+                </div>
+                <div class="of-actions-row" style="margin-top:0">
+                    <button is="emby-button" type="button" class="raised emby-button" id="OfRefreshAll"><span>Refresh</span></button>
+                </div>
+            </header>
+
+            <div id="OfStatusLine" class="of-status" role="status" aria-live="polite"></div>
+
+            <nav class="of-tabs" role="tablist" aria-label="Outer Files sections">
+                <button type="button" class="of-tab is-active" id="OfTab-organize" role="tab" aria-selected="true" aria-controls="OfPanel-organize" data-tab="organize">Organize</button>
+                <button type="button" class="of-tab" id="OfTab-cleanup" role="tab" aria-selected="false" aria-controls="OfPanel-cleanup" data-tab="cleanup" tabindex="-1">Stale folders</button>
+                <button type="button" class="of-tab" id="OfTab-settings" role="tab" aria-selected="false" aria-controls="OfPanel-settings" data-tab="settings" tabindex="-1">Settings</button>
+                <button type="button" class="of-tab" id="OfTab-journal" role="tab" aria-selected="false" aria-controls="OfPanel-journal" data-tab="journal" tabindex="-1">Journal</button>
+            </nav>
+
+            <section id="OfPanel-organize" role="tabpanel" aria-labelledby="OfTab-organize">
+                <div class="of-layout">
+                    <aside class="of-card of-candidates-card" aria-label="Releases that need attention">
+                        <div class="of-row-between">
+                            <h3 class="of-h3">Releases that need attention</h3>
+                            <span id="OfCandidateCount" class="of-chip"></span>
+                        </div>
+                        <div class="of-actions-row" style="margin-top:0">
+                            <button is="emby-button" type="button" class="raised emby-button" id="OfRefreshCandidates"><span>Refresh</span></button>
+                        </div>
+                        <div id="OfCandidateStatus" class="of-inline-status" role="status"></div>
+                        <div id="OfCandidates" class="of-list-wrap"></div>
+                    </aside>
+
+                    <div class="of-detail">
+                        <div id="OfEmptyDetail" class="of-card of-empty">
+                            Select a release on the left to analyze its files. Nothing is changed until you apply a plan; every applied plan can be undone from the Journal.
+                        </div>
+
+                        <div id="OfApplyResult" class="of-card of-result" hidden></div>
+
+                        <section id="OfAnalysisBox" class="of-card" hidden aria-label="Release analysis">
+                            <div class="of-row-between">
+                                <div>
+                                    <h3 class="of-h3">Release</h3>
+                                    <div id="OfRoot" class="of-dim of-path"></div>
+                                </div>
+                                <div id="OfAnalysisMeta" class="of-chips"></div>
+                            </div>
+
+                            <div class="of-grid-2">
+                                <label class="of-field"><span>Title</span><input id="OfTitle" type="text" is="emby-input" /></label>
+                                <label class="of-field"><span>Year</span><input id="OfYear" type="number" is="emby-input" /></label>
+                            </div>
+
+                            <div class="of-subcard">
+                                <h4 class="of-h4">Metadata</h4>
+                                <div class="of-search-row">
+                                    <label class="of-field of-grow"><span>Search title</span><input id="OfSearchQuery" type="text" is="emby-input" /></label>
+                                    <button is="emby-button" type="button" class="raised emby-button of-align-end" id="OfSearchBtn"><span>Search</span></button>
+                                </div>
+                                <div id="OfHits" class="of-hits"></div>
+                                <details id="OfIdsDetails" class="of-details">
+                                    <summary>Advanced: provider ids</summary>
+                                    <label class="of-field"><span>Provider ids (Tmdb=12345, Tvdb=…)</span><input id="OfIds" type="text" is="emby-input" /></label>
+                                </details>
+                                <div class="of-grid-2">
+                                    <label class="of-field" id="OfSourceField"><span>Episode source</span><select id="OfSource" is="emby-select"></select></label>
+                                    <div class="of-field">
+                                        <span>Numbering mode</span>
+                                        <div class="of-radio-group" role="radiogroup" aria-label="Numbering mode">
+                                            <label class="of-radio"><input type="radio" name="OfMode" value="default" checked /> As named in files</label>
+                                            <label class="of-radio"><input type="radio" name="OfMode" value="absolute" /> Absolute numbers</label>
+                                            <label class="of-radio"><input type="radio" name="OfMode" value="titles" /> Match by titles</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="of-actions-row">
+                                    <button is="emby-button" type="button" class="raised emby-button" id="OfRecalc"><span>Update mapping</span></button>
+                                    <span class="of-dim">Pick the right series first; then choose how the files are numbered.</span>
+                                </div>
+                            </div>
+
+                            <div id="OfAnalysisStatus" class="of-inline-status" role="status"></div>
+                            <h4 class="of-h4">Files</h4>
+                            <div id="OfRows" class="of-files"></div>
+                            <div id="OfExtraInfo" class="of-extra"></div>
+                            <label class="of-check"><input type="checkbox" id="OfTrashLeftovers" /> <span>Move what stays behind (skipped copies, scans, old nfo) to the trash folder</span></label>
+                            <div class="of-actions-row">
+                                <button is="emby-button" type="button" class="raised button-submit emby-button" id="OfPlan"><span>Review plan</span></button>
+                            </div>
+                        </section>
+
+                        <section id="OfPlanBox" class="of-card" hidden aria-label="Plan">
+                            <h3 class="of-h3">Plan</h3>
+                            <div id="OfPlanSummary" class="of-summary"></div>
+                            <div id="OfPlanStatus" class="of-inline-status" role="status"></div>
+                            <div id="OfPlanConflicts"></div>
+                            <div id="OfPlanView"></div>
+                            <div class="of-actions-row">
+                                <button is="emby-button" type="button" class="raised button-submit emby-button" id="OfApply"><span>Apply plan</span></button>
+                            </div>
+                            <div id="OfApplyConfirm" class="of-confirm" hidden>
+                                <div id="OfApplyConfirmText" class="of-confirm-text"></div>
+                                <div class="of-actions-row">
+                                    <button is="emby-button" type="button" class="raised button-submit emby-button" id="OfApplyConfirmBtn"><span>Confirm apply</span></button>
+                                    <button is="emby-button" type="button" class="raised emby-button" id="OfApplyCancelBtn"><span>Cancel</span></button>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </section>
+
+            <section id="OfPanel-cleanup" role="tabpanel" aria-labelledby="OfTab-cleanup" hidden>
+                <div class="of-card">
+                    <div class="of-row-between">
+                        <h3 class="of-h3">Stale folders</h3>
+                        <button is="emby-button" type="button" class="raised emby-button" id="OfRefreshStale"><span>Refresh</span></button>
+                    </div>
+                    <p class="of-dim">Top-level library folders that contain no media — only Jellyfin/plugin metadata (or nothing). They are moved to <code>.outer-files-trash/&lt;timestamp&gt;/</code> and can be undone from the Journal.</p>
+                    <div id="OfStaleStatus" class="of-inline-status" role="status"></div>
+                    <div class="of-actions-row" style="margin-top:0">
+                        <label class="of-check"><input type="checkbox" id="OfStaleAll" /> <span>Select all</span></label>
+                        <span id="OfStaleSummary" class="of-dim"></span>
+                    </div>
+                    <div id="OfStaleList" class="of-list-wrap"></div>
+                    <div class="of-actions-row">
+                        <button is="emby-button" type="button" class="raised button-submit emby-button" id="OfStalePlan"><span>Review move to trash</span></button>
+                    </div>
+                    <div id="OfStalePlanBox" class="of-subcard" hidden>
+                        <h4 class="of-h4">Cleanup plan</h4>
+                        <div id="OfStalePlanSummary" class="of-summary"></div>
+                        <div id="OfStalePlanView"></div>
+                        <div id="OfStalePlanStatus" class="of-inline-status" role="status"></div>
+                        <div class="of-actions-row">
+                            <button is="emby-button" type="button" class="raised button-submit emby-button" id="OfStaleApply"><span>Move to trash</span></button>
+                            <button is="emby-button" type="button" class="raised emby-button" id="OfStaleCancel"><span>Cancel</span></button>
+                        </div>
+                    </div>
+                    <div id="OfStaleResult" class="of-result" hidden></div>
+                </div>
+            </section>
+
+            <section id="OfPanel-settings" role="tabpanel" aria-labelledby="OfTab-settings" hidden>
+                <div class="of-card">
+                    <h3 class="of-h3">Settings</h3>
+                    <div id="OfSettingsStatus" class="of-inline-status" role="status"></div>
+                    <form id="OfSettingsForm">
+                        <div class="of-subcard">
+                            <h4 class="of-h4">Link mode</h4>
+                            <div class="of-check-row">
+                                <label class="of-check"><input is="emby-checkbox" type="checkbox" id="EnableLinks" /> <span>Link audio and subtitle files from sub folders after every library scan</span></label>
+                                <span class="of-dim">Tracks from sub folders become regular external tracks; media folders are not touched.</span>
+                            </div>
+                            <label class="of-field"><span>Language of external audio without a language in its name (ISO 639-2, e.g. rus)</span><input id="DefaultAudioLanguage" type="text" is="emby-input" maxlength="3" /></label>
+                            <div class="of-check-row" style="margin-top: var(--of-space-3)">
+                                <label class="of-check"><input is="emby-checkbox" type="checkbox" id="CollectFonts" /> <span>Collect fonts shipped with releases (<code>fonts/</code> folders) as Jellyfin fallback fonts</span></label>
+                                <span class="of-dim">Styled .ass subtitles render with their intended fonts. Only .ttf, .otf, .woff and .woff2 are used; Jellyfin loads at most 20 MiB.</span>
+                            </div>
+                        </div>
+
+                        <div class="of-subcard">
+                            <h4 class="of-h4">Episode recognition</h4>
+                            <div class="of-check-row">
+                                <label class="of-check"><input is="emby-checkbox" type="checkbox" id="EnableNamingRules" /> <span>Fix episode numbers of release names (years in folder names, <code>[Grp]_Show_07_(…)</code>, <code>Show_[61_of_62]</code>, <code>Show TV-2 - 10</code>)</span></label>
+                                <span class="of-dim">Installed only after a self-test on this server; switching it off restores Jellyfin's own rules immediately.</span>
+                            </div>
+                        </div>
+
+                        <div class="of-subcard">
+                            <h4 class="of-h4">Organize mode</h4>
+                            <div class="of-grid-2">
+                                <label class="of-field"><span>Language of titles (ISO 639-1, e.g. en)</span><input id="TitleLanguage" type="text" is="emby-input" maxlength="5" /></label>
+                            </div>
+                            <div class="of-templates">
+                                <label class="of-field"><span>Series folder</span><input id="SeriesFolderTemplate" type="text" is="emby-input" /></label>
+                                <label class="of-field"><span>Season folder</span><input id="SeasonFolderTemplate" type="text" is="emby-input" /></label>
+                                <label class="of-field"><span>Episode file</span><input id="EpisodeFileTemplate" type="text" is="emby-input" /></label>
+                                <label class="of-field"><span>Movie folder</span><input id="MovieFolderTemplate" type="text" is="emby-input" /></label>
+                                <label class="of-field"><span>Movie file</span><input id="MovieFileTemplate" type="text" is="emby-input" /></label>
+                            </div>
+                            <div class="of-dim" style="margin-top: var(--of-space-2)">Tokens: <code>{Series Title}</code> <code>{Movie Title}</code> <code>{Year}</code> <code>{season:00}</code> <code>{episode:00}</code> <code>{-Eend:00}</code> <code>{Episode Title}</code> <code>{Quality}</code>. Empty tokens disappear with their brackets and dashes.</div>
+                        </div>
+
+                        <div class="of-actions-row">
+                            <button is="emby-button" type="submit" class="raised button-submit emby-button" id="OfSaveSettings"><span>Save settings</span></button>
+                            <button is="emby-button" type="button" class="raised emby-button" id="OfLinkNow"><span>Link now</span></button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="of-card">
+                    <h3 class="of-h3">Status</h3>
+                    <div id="OfStatusCard"></div>
+                </div>
+            </section>
+
+            <section id="OfPanel-journal" role="tabpanel" aria-labelledby="OfTab-journal" hidden>
+                <div class="of-card">
+                    <div class="of-row-between">
+                        <h3 class="of-h3">Journal</h3>
+                        <button is="emby-button" type="button" class="raised emby-button" id="OfRefreshJournal"><span>Refresh</span></button>
+                    </div>
+                    <p class="of-dim">Every applied organize or stale-folder cleanup can be undone here. Undo itself is a journaled run.</p>
+                    <div id="OfJournalStatus" class="of-inline-status" role="status"></div>
+                    <div id="OfJournal" class="of-list-wrap"></div>
+                </div>
+            </section>
+        </div>
+
+        <script type="text/javascript">
+            (function () {
+                var PLUGIN_ID = '3dcc5bff-46c4-4ed9-aa71-67b520faee96';
+                var page = document.querySelector('#OuterFilesPage');
+                if (!page) { return; }
+
+                var state = {
+                    tab: 'organize',
+                    analysis: null,
+                    plan: null,
+                    releaseKey: null,
+                    candidates: [],
+                    stale: [],
+                    stalePlan: null,
+                    journal: [],
+                    config: null,
+                    status: null
+                };
+                var configFields = ['DefaultAudioLanguage', 'TitleLanguage', 'SeriesFolderTemplate', 'SeasonFolderTemplate', 'EpisodeFileTemplate', 'MovieFolderTemplate', 'MovieFileTemplate'];
+                var configChecks = ['EnableLinks', 'CollectFonts', 'EnableNamingRules'];
+                var rowActions = ['Episode', 'Special', 'Extra', 'Movie', 'Skip'];
+                var tabButtons = Array.prototype.slice.call(page.querySelectorAll('.of-tab'));
+
+                function $(sel) { return page.querySelector(sel); }
+                function $$(sel) { return Array.prototype.slice.call(page.querySelectorAll(sel)); }
+                function esc(v) {
+                    return String(v === null || v === undefined ? '' : v)
+                        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                }
+                function fmtBytes(n) {
+                    var v = Number(n) || 0;
+                    if (v < 1024) { return v + ' B'; }
+                    if (v < 1048576) { return (v / 1024).toFixed(1) + ' KiB'; }
+                    return (v / 1048576).toFixed(1) + ' MiB';
+                }
+                function errorText(e) {
+                    if (!e) { return 'unknown error'; }
+                    if (e.status) { return 'HTTP ' + e.status + (e.message ? ' — ' + e.message : ''); }
+                    return e.message || String(e);
+                }
+                function api(path, method, body) {
+                    var opts = { type: method || 'GET', url: ApiClient.getUrl('OuterFiles/' + path), dataType: 'json' };
+                    if (body !== undefined) { opts.data = JSON.stringify(body); opts.contentType = 'application/json'; }
+                    return ApiClient.ajax(opts);
+                }
+                function setStatus(msg, kind) {
+                    var el = $('#OfStatusLine');
+                    el.textContent = msg || '';
+                    el.className = 'of-status' + (kind ? ' of-' + kind : '');
+                    el.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+                }
+                function setInline(sel, msg, kind) {
+                    var el = $(sel);
+                    if (!el) { return; }
+                    el.textContent = msg || '';
+                    el.className = 'of-inline-status' + (kind ? ' of-' + kind : '');
+                    el.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+                }
+                function setBusy(btn, busy) {
+                    if (!btn) { return; }
+                    btn.disabled = !!busy;
+                    if (busy) { btn.setAttribute('aria-busy', 'true'); } else { btn.removeAttribute('aria-busy'); }
+                }
+                function run(btn, statusSel, fn) {
+                    if (btn) { setBusy(btn, true); }
+                    var p;
+                    try { p = Promise.resolve(fn()); } catch (e) { p = Promise.reject(e); }
+                    return p.catch(function (e) {
+                        var msg = 'Request failed: ' + errorText(e);
+                        if (statusSel) { setInline(statusSel, msg, 'error'); } else { setStatus(msg, 'error'); }
+                    }).finally(function () {
+                        if (btn) { setBusy(btn, false); }
+                    });
+                }
+                function parseIds(text) {
+                    var ids = {};
+                    String(text || '').split(',').forEach(function (part) {
+                        var kv = part.split('=');
+                        if (kv.length === 2 && kv[0].trim() && kv[1].trim()) { ids[kv[0].trim()] = kv[1].trim(); }
+                    });
+                    return ids;
+                }
+                function idsText(ids) {
+                    return Object.keys(ids || {}).map(function (k) { return k + '=' + ids[k]; }).join(', ');
+                }
+                function num(v) {
+                    var t = String(v === null || v === undefined ? '' : v).trim();
+                    if (!t) { return null; }
+                    var n = parseInt(t, 10);
+                    return isNaN(n) ? null : n;
+                }
+                function actionName(a) {
+                    if (typeof a === 'number') { return ['Skip', 'Episode', 'Special', 'Extra', 'Movie'][a] || 'Skip'; }
+                    return a || 'Skip';
+                }
+                function currentMode() {
+                    var r = page.querySelector('input[name="OfMode"]:checked');
+                    return r ? r.value : 'default';
+                }
+                function setMode(mode) {
+                    $$('input[name="OfMode"]').forEach(function (r) { r.checked = r.value === mode; });
+                }
+
+                function renderHeaderStatus(s) {
+                    var parts = [];
+                    if (s.NamingRules) { parts.push(s.NamingRules.Installed ? 'Episode recognition installed' : 'Episode recognition off'); }
+                    if (s.LastLinkRun) {
+                        parts.push('Last link run ' + new Date(s.LastLinkRun.FinishedUtc).toLocaleString() + ': ' + s.LastLinkRun.Videos + ' videos, ' + s.LastLinkRun.Created + ' links created, ' + s.LastLinkRun.Unmatched + ' unmatched');
+                        if (s.LastLinkRun.Errors && s.LastLinkRun.Errors.length) { parts.push(s.LastLinkRun.Errors.length + ' errors'); }
+                    } else {
+                        parts.push('No link run yet');
+                    }
+                    if (s.Running) { parts.push('Running: ' + s.Running); }
+                    $('#OfHeaderMeta').textContent = parts.join(' · ');
+                }
+                function loadHeaderStatus() {
+                    return api('Status').then(function (s) {
+                        state.status = s;
+                        renderHeaderStatus(s);
+                        return s;
+                    }).catch(function (e) {
+                        $('#OfHeaderMeta').textContent = 'Status unavailable: ' + errorText(e);
+                    });
+                }
+                function renderStatusDetails(s) {
+                    var html = '';
+                    var n = s.NamingRules || {};
+                    html += '<div class="of-status-block"><strong>Episode recognition:</strong> ' + esc(n.Message || '') + '</div>';
+                    if (n.Failures && n.Failures.length) {
+                        html += '<ul class="of-list-plain">' + n.Failures.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>';
+                    }
+                    var r = s.LastLinkRun;
+                    if (!r) {
+                        html += '<div class="of-status-block">No link run yet.</div>';
+                    } else {
+                        html += '<div class="of-status-block"><strong>Last link run:</strong> ' + esc(new Date(r.FinishedUtc).toLocaleString()) + '</div>';
+                        html += '<ul class="of-list-plain">' +
+                            '<li>' + esc(r.Videos) + ' videos, ' + esc(r.OuterTracks) + ' tracks in sub folders, ' + esc(r.HostHandled) + ' next to their video</li>' +
+                            '<li>' + esc(r.Created) + ' links created, ' + esc(r.Removed) + ' removed, ' + esc(r.Refreshed) + ' items refreshed</li>' +
+                            '<li>' + esc(r.Unmatched) + ' tracks without a matching video</li>' +
+                            (r.Fonts && r.Fonts.Enabled ? '<li>Fonts: ' + esc(r.Fonts.Fonts) + ' files, ' + (r.Fonts.Bytes / 1048576).toFixed(1) + ' MiB — ' + esc(r.Fonts.State) + '</li>' : '') +
+                            '</ul>';
+                        if (r.Errors && r.Errors.length) {
+                            html += '<div class="of-inline-status of-error" role="alert"><strong>Errors:</strong><br>' + r.Errors.map(esc).join('<br>') + '</div>';
+                        }
+                        if (r.UnmatchedSample && r.UnmatchedSample.length) {
+                            html += '<details class="of-details"><summary>Unmatched tracks (' + r.UnmatchedSample.length + ')</summary><ul class="of-list-plain">' + r.UnmatchedSample.map(function (p) { return '<li><code>' + esc(p) + '</code></li>'; }).join('') + '</ul></details>';
+                        }
+                    }
+                    var rn = s.LastRenumbering;
+                    if (rn && (rn.Refreshed || rn.Cleared || rn.StaleNfo || rn.Contradicting)) {
+                        html += '<div class="of-status-block"><strong>Episode numbers:</strong> ' + esc(rn.Refreshed) + ' re-read, ' + esc(rn.Cleared) + ' cleared, ' + esc(rn.StaleNfo) + ' with a stale .nfo file, ' + esc(rn.Contradicting || 0) + ' differ from SxxEyy in the file name</div>';
+                        if (rn.Contradicting) {
+                            html += '<details class="of-details"><summary>Numbers that differ from SxxEyy (' + rn.Contradicting + ')</summary><ul class="of-list-plain">' + (rn.ContradictingSample || []).map(function (c) {
+                                return '<li><code>' + esc(c.Path) + '</code>: library ' + (c.StoredSeason !== null && c.StoredSeason !== undefined ? 'S' + esc(c.StoredSeason) : '') + 'E' + esc(c.StoredEpisode) + ', name S' + esc(c.NamedSeason) + 'E' + esc(c.NamedEpisode) + '</li>';
+                            }).join('') + '</ul></details>';
+                        }
+                        if (rn.StaleNfo) {
+                            html += '<details class="of-details"><summary>Stale .nfo files (' + rn.StaleNfo + ')</summary><ul class="of-list-plain">' + rn.StaleNfoSample.map(function (p) { return '<li><code>' + esc(p) + '</code></li>'; }).join('') + '</ul></details>';
+                        }
+                    }
+                    if (s.Running) { html += '<div class="of-status-block"><strong>Running:</strong> ' + esc(s.Running) + '</div>'; }
+                    $('#OfStatusCard').innerHTML = html;
+                }
+                function loadSettings() {
+                    return Promise.all([ApiClient.getPluginConfiguration(PLUGIN_ID), api('Status')]).then(function (res) {
+                        var c = res[0];
+                        var s = res[1];
+                        state.config = c;
+                        state.status = s;
+                        configFields.forEach(function (f) { var el = $('#' + f); if (el) { el.value = c[f] || ''; } });
+                        configChecks.forEach(function (f) { var el = $('#' + f); if (el) { el.checked = !!c[f]; } });
+                        renderStatusDetails(s);
+                        renderHeaderStatus(s);
+                    }).catch(function (e) {
+                        setInline('#OfSettingsStatus', 'Could not load settings: ' + errorText(e), 'error');
+                    });
+                }
+
+                function loadCandidates() {
+                    setInline('#OfCandidateStatus', 'Loading candidates…');
+                    return api('Organize/Candidates').then(function (list) {
+                        state.candidates = list || [];
+                        setInline('#OfCandidateStatus', '');
+                        var countEl = $('#OfCandidateCount');
+                        countEl.textContent = state.candidates.length + (state.candidates.length === 1 ? ' release' : ' releases');
+                        var box = $('#OfCandidates');
+                        if (!state.candidates.length) {
+                            box.innerHTML = '<div class="of-empty-block">No release needs attention: every folder follows the templates and no movie lies loose in a library folder.</div>';
+                            return;
+                        }
+                        box.innerHTML = '<ul class="of-list">' + state.candidates.map(function (c) {
+                            return '<li class="of-list-item"><button type="button" class="of-candidate" data-root="' + esc(c.Root) + '" data-stem="' + esc(c.Stem || '') + '">' +
+                                '<span class="of-candidate-name">' + esc(c.Name) + '</span>' +
+                                '<span class="of-dim">' + esc(c.IsMovie ? (c.Videos + ' file(s)') : (c.Videos + (c.Videos === 1 ? ' video' : ' videos'))) + ' · known as ' + esc(c.Title || '—') + (c.Year ? ' (' + esc(c.Year) + ')' : '') + '</span>' +
+                                '<code class="of-path">' + esc(c.Root) + (c.Stem ? ' / ' + esc(c.Stem) : '') + '</code>' +
+                                '<span class="of-chips">' + (c.Problems || []).map(function (p) { return '<span class="of-chip of-chip-warn">' + esc(p) + '</span>'; }).join('') + '</span>' +
+                                '</button></li>';
+                        }).join('') + '</ul>';
+                        $$('#OfCandidates .of-candidate').forEach(function (b) {
+                            b.addEventListener('click', function () { openAnalysis(b.getAttribute('data-root'), b.getAttribute('data-stem') || null); });
+                        });
+                    }).catch(function (e) {
+                        setInline('#OfCandidateStatus', 'Could not load candidates: ' + errorText(e), 'error');
+                    });
+                }
+
+                function openAnalysis(root, stem) {
+                    setInline('#OfAnalysisStatus', 'Analyzing…');
+                    setBusy($('#OfRefreshCandidates'), true);
+                    api('Organize/Analyze', 'POST', { Root: root, Stem: stem || null }).then(function (a) {
+                        setInline('#OfAnalysisStatus', '');
+                        showAnalysis(a, false);
+                    }).catch(function (e) {
+                        setInline('#OfAnalysisStatus', 'Analysis failed: ' + errorText(e), 'error');
+                        $('#OfEmptyDetail').textContent = 'Could not analyze this release: ' + errorText(e);
+                    }).finally(function () {
+                        setBusy($('#OfRefreshCandidates'), false);
+                    });
+                }
+
+                function renderRows(a) {
+                    var rows = a.Rows || [];
+                    var box = $('#OfRows');
+                    if (!rows.length) {
+                        box.innerHTML = '<div class="of-empty-block">No video files were found in this release.</div>';
+                        return;
+                    }
+                    box.innerHTML = rows.map(function (r, i) {
+                        var act = actionName(r.Action);
+                        var now = (r.StoredEpisode !== null && r.StoredEpisode !== undefined)
+                            ? (r.StoredSeason !== null && r.StoredSeason !== undefined ? 'S' + esc(r.StoredSeason) : '') + 'E' + esc(r.StoredEpisode)
+                            : '';
+                        var val = function (v) { return (v === null || v === undefined) ? '' : esc(v); };
+                        return '<div class="of-file-row" data-i="' + i + '">' +
+                            '<div class="of-file-main"><code class="of-path">' + esc(r.Relative) + '</code>' +
+                            '<div class="of-dim">' + esc(r.Sidecars) + ' next to it, ' + esc(r.OuterTracks) + ' in sub folders' + (now ? ' · Jellyfin now ' + now : '') + '</div></div>' +
+                            '<div class="of-fields">' +
+                                '<label class="of-field"><span>Action</span><select class="of-act">' + rowActions.map(function (x) { return '<option value="' + esc(x) + '"' + (x === act ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></label>' +
+                                '<label class="of-field"><span>Season</span><input class="of-s" type="number" min="0" inputmode="numeric" value="' + val(r.Season) + '"></label>' +
+                                '<label class="of-field"><span>Episode</span><input class="of-e" type="number" min="0" inputmode="numeric" value="' + val(r.Episode) + '"></label>' +
+                                '<label class="of-field"><span>To E</span><input class="of-end" type="number" min="0" inputmode="numeric" value="' + val(r.EpisodeEnd) + '"></label>' +
+                                '<label class="of-field"><span>Part</span><input class="of-part" type="number" min="1" inputmode="numeric" value="' + val(r.Part) + '"></label>' +
+                                '<div class="of-field of-reason"><span>Why</span><div class="of-dim">' + esc(r.Reason) + '</div></div>' +
+                            '</div></div>';
+                    }).join('');
+                }
+
+                function renderExtra(a) {
+                    var parts = [];
+                    if (a.UnmatchedTracks && a.UnmatchedTracks.length) {
+                        parts.push('<details class="of-details"><summary>' + a.UnmatchedTracks.length + ' tracks without a video (left in place)</summary><ul class="of-list-plain">' + a.UnmatchedTracks.map(function (p) { return '<li><code>' + esc(p) + '</code></li>'; }).join('') + '</ul></details>');
+                    }
+                    if (a.Leftovers && a.Leftovers.length) {
+                        parts.push('<details class="of-details"><summary>' + a.Leftovers.length + ' other files left in place</summary><ul class="of-list-plain">' + a.Leftovers.map(function (p) { return '<li><code>' + esc(p) + '</code></li>'; }).join('') + '</ul></details>');
+                    }
+                    $('#OfExtraInfo').innerHTML = parts.join('');
+                }
+
+                function showAnalysis(a, keepIdentity) {
+                    if (!a) { return; }
+                    state.analysis = a;
+                    state.plan = null;
+                    var key = a.Root + '|' + (a.Stem || '');
+                    if (!keepIdentity || state.releaseKey !== key) {
+                        state.releaseKey = key;
+                        $('#OfTitle').value = a.Title || '';
+                        $('#OfYear').value = a.Year || '';
+                        $('#OfIds').value = idsText(a.ProviderIds);
+                        $('#OfSearchQuery').value = (a.Title || '') + (a.Year ? ' ' + a.Year : '');
+                        $('#OfHits').innerHTML = '';
+                        setMode('default');
+                    }
+                    $('#OfRoot').textContent = a.Root + (a.Stem ? ' / ' + a.Stem : '');
+                    var providers = (a.Providers && a.Providers.length) ? a.Providers : ['TheMovieDb', 'TVmaze'];
+                    var chosen = (a.Source && a.Source.Provider) ? a.Source.Provider : '';
+                    var sel = $('#OfSource');
+                    sel.innerHTML = '<option value="">Default (TMDb)</option>' + providers.map(function (p) {
+                        return '<option value="' + esc(p) + '"' + (p === chosen ? ' selected' : '') + '>' + esc(p) + '</option>';
+                    }).join('');
+                    $('#OfSourceField').hidden = !!a.IsMovie;
+                    if (a.IsMovie) { setMode('default'); }
+                    var counts = {};
+                    (a.Rows || []).forEach(function (r) { var act = actionName(r.Action); counts[act] = (counts[act] || 0) + 1; });
+                    var meta = [];
+                    var fileCount = (a.Rows || []).length;
+                    meta.push(fileCount + (fileCount === 1 ? ' file' : ' files'));
+                    if (!a.IsMovie) {
+                        Object.keys(counts).forEach(function (k) { if (counts[k]) { meta.push(counts[k] + ' ' + k.toLowerCase()); } });
+                    }
+                    if (a.SeasonCounts && a.SeasonCounts.length) { meta.push('seasons: ' + a.SeasonCounts.join(', ')); }
+                    $('#OfAnalysisMeta').innerHTML = meta.map(function (m) { return '<span class="of-chip">' + esc(m) + '</span>'; }).join('');
+                    renderRows(a);
+                    renderExtra(a);
+                    $('#OfEmptyDetail').hidden = true;
+                    $('#OfAnalysisBox').hidden = false;
+                    $('#OfPlanBox').hidden = true;
+                    $('#OfPlanSummary').innerHTML = '';
+                    $('#OfPlanView').innerHTML = '';
+                    $('#OfPlanConflicts').innerHTML = '';
+                    $('#OfApplyConfirm').hidden = true;
+                    $('#OfApplyResult').hidden = true;
+                    $('#OfPlan').disabled = false;
+                    $('#OfApply').disabled = true;
+                    setInline('#OfPlanStatus', '');
+                }
+
+                function collectRows() {
+                    if (!state.analysis) { return []; }
+                    return $$('#OfRows .of-file-row').map(function (el) {
+                        var i = parseInt(el.getAttribute('data-i'), 10);
+                        var r = state.analysis.Rows[i];
+                        return {
+                            Relative: r.Relative,
+                            Action: el.querySelector('.of-act').value,
+                            Season: num(el.querySelector('.of-s').value),
+                            Episode: num(el.querySelector('.of-e').value),
+                            EpisodeEnd: num(el.querySelector('.of-end').value),
+                            Part: num(el.querySelector('.of-part').value)
+                        };
+                    });
+                }
+
+                function showApplyResult(r) {
+                    var box = $('#OfApplyResult');
+                    var ok = r && !r.Error;
+                    var html = '<h3 class="of-h3">' + (ok ? 'Done' : 'Stopped') + '</h3>';
+                    if (r) {
+                        if (ok) {
+                            html += '<p>Applied ' + esc(r.Done) + ' steps' + (r.Skipped ? ', skipped ' + esc(r.Skipped) : '') + '. A library scan was queued.' + (r.JournalId ? ' Journal: <code>' + esc(r.JournalId) + '</code>' : '') + '</p>';
+                        } else {
+                            html += '<p class="of-inline-status of-error" role="alert">' + esc(r.Error || 'Unknown error') + (r.JournalId ? ' (partial run can be undone from the Journal: <code>' + esc(r.JournalId) + '</code>)' : '') + '</p>';
+                        }
+                        if (r.Kept && r.Kept.length) {
+                            html += '<details class="of-details"><summary>' + r.Kept.length + ' folder(s) kept because other files are inside (e.g. metadata Jellyfin saved)</summary><ul class="of-list-plain">' + r.Kept.map(function (f) { return '<li><code>' + esc(f) + '</code></li>'; }).join('') + '</ul></details>';
+                        }
+                        if (r.Conflicts && r.Conflicts.length) {
+                            html += '<ul class="of-list-plain">' + r.Conflicts.map(function (c) { return '<li>' + esc(c.Code) + ': ' + esc(c.Path) + ' — ' + esc(c.Message) + '</li>'; }).join('') + '</ul>';
+                        }
+                    }
+                    box.innerHTML = html;
+                    box.className = 'of-card of-result ' + (ok ? 'of-result-ok' : 'of-result-error');
+                    box.hidden = false;
+                    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    if (ok) {
+                        $('#OfAnalysisBox').hidden = true;
+                        $('#OfPlanBox').hidden = true;
+                        state.analysis = null;
+                        state.plan = null;
+                    }
+                }
+
+                function renderPlan(p) {
+                    state.plan = p;
+                    var moves = p.Moves || [];
+                    var trash = 0;
+                    moves.forEach(function (m) { if (m.What === 'trash') { trash++; } });
+                    $('#OfPlanSummary').innerHTML = '<span class="of-chip">' + moves.length + ' moves</span>' +
+                        '<span class="of-chip of-chip-warn">' + trash + ' to trash</span>' +
+                        '<span class="of-chip">' + esc(p.Operations) + ' operations</span>' +
+                        (p.Conflicts && p.Conflicts.length ? '<span class="of-chip of-chip-error">' + p.Conflicts.length + ' conflicts</span>' : '<span class="of-chip of-chip-ok">No conflicts</span>') +
+                        '<div class="of-dim">New folder: <code class="of-path">' + esc(p.TargetRoot || '') + '</code></div>';
+                    var conflicts = p.Conflicts || [];
+                    $('#OfPlanConflicts').innerHTML = conflicts.length
+                        ? '<div class="of-inline-status of-error" role="alert"><strong>Cannot apply:</strong><ul class="of-list-plain">' + conflicts.map(function (c) { return '<li>' + esc(c.Code) + ': <code>' + esc(c.Path) + '</code> — ' + esc(c.Message) + '</li>'; }).join('') + '</ul></div>'
+                        : '';
+                    var view = '';
+                    if (p.TitleMismatches && p.TitleMismatches.length) {
+                        view += '<details class="of-details"' + (p.TitleMismatches.length <= 10 ? ' open' : '') + '><summary>' + p.TitleMismatches.length + ' titles in file names differ from the source for the same number (check the numbering)</summary><ul class="of-list-plain">' + p.TitleMismatches.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></details>';
+                    }
+                    if (p.MissingTitles && p.MissingTitles.length) {
+                        view += '<details class="of-details"><summary>' + p.MissingTitles.length + ' episodes have no title in the metadata source</summary><ul class="of-list-plain">' + p.MissingTitles.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></details>';
+                    }
+                    view += '<details class="of-details"' + (moves.length <= 40 ? ' open' : '') + '><summary>' + moves.length + ' moves</summary><ul class="of-move-list">' + moves.map(function (m) {
+                        return '<li><div class="of-move"><code class="of-path">' + esc(m.From) + '</code><span class="of-move-arrow" aria-hidden="true">→</span><code class="of-path">' + esc(m.To) + '</code><span class="of-chip of-chip-warn">' + esc(m.What) + '</span></div></li>';
+                    }).join('') + '</ul></details>';
+                    if (p.LeftInPlace && p.LeftInPlace.length) {
+                        view += '<details class="of-details"><summary>' + p.LeftInPlace.length + ' files left in place</summary><ul class="of-list-plain">' + p.LeftInPlace.map(function (f) { return '<li><code>' + esc(f) + '</code></li>'; }).join('') + '</ul></details>';
+                    }
+                    $('#OfPlanView').innerHTML = view;
+                    $('#OfApply').disabled = conflicts.length > 0 || moves.length === 0;
+                    $('#OfApplyConfirm').hidden = true;
+                    $('#OfPlanBox').hidden = false;
+                    $('#OfPlanBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+
+                function loadStale() {
+                    setInline('#OfStaleStatus', 'Checking library folders…');
+                    return api('Cleanup/Stale').then(function (list) {
+                        state.stale = list || [];
+                        state.stalePlan = null;
+                        $('#OfStalePlanBox').hidden = true;
+                        setInline('#OfStaleStatus', '');
+                        renderStale();
+                    }).catch(function (e) {
+                        setInline('#OfStaleStatus', 'Could not scan stale folders: ' + errorText(e), 'error');
+                    });
+                }
+                function renderStale() {
+                    var list = state.stale || [];
+                    var totalFiles = list.reduce(function (acc, f) { return acc + (f.Files || 0); }, 0);
+                    var totalBytes = list.reduce(function (acc, f) { return acc + (f.Bytes || 0); }, 0);
+                    $('#OfStaleSummary').textContent = list.length
+                        ? (list.length + (list.length === 1 ? ' folder' : ' folders') + ' · ' + totalFiles + ' files · ' + fmtBytes(totalBytes))
+                        : 'No stale folders';
+                    var all = $('#OfStaleAll');
+                    if (all) { all.checked = list.length > 0; }
+                    var box = $('#OfStaleList');
+                    if (!list.length) {
+                        box.innerHTML = '<div class="of-empty-block">No stale folders: every top-level library folder contains media or user files.</div>';
+                        $('#OfStalePlan').disabled = true;
+                        return;
+                    }
+                    $('#OfStalePlan').disabled = false;
+                    box.innerHTML = '<ul class="of-list">' + list.map(function (f) {
+                        return '<li class="of-list-item of-stale-item"><label class="of-check of-stale-check"><input type="checkbox" class="of-stale-box" value="' + esc(f.Folder) + '" checked /> ' +
+                            '<span class="of-stale-text"><code class="of-path">' + esc(f.Name) + '</code><span class="of-dim">' + esc(f.LibraryRoot) + ' · ' + esc(f.Files) + ' files · ' + esc(fmtBytes(f.Bytes)) + '</span></span></label></li>';
+                    }).join('') + '</ul>';
+                }
+                function renderStalePlan(p) {
+                    var conflicts = p.Conflicts || [];
+                    var moves = p.Moves || [];
+                    $('#OfStalePlanSummary').innerHTML = '<span class="of-chip">' + moves.length + ' folders</span>' +
+                        '<span class="of-chip">' + esc(p.Files) + ' files</span>' +
+                        '<span class="of-chip">' + esc(fmtBytes(p.Bytes)) + '</span>' +
+                        (conflicts.length ? '<span class="of-chip of-chip-error">' + conflicts.length + ' conflicts</span>' : '<span class="of-chip of-chip-ok">No conflicts</span>') +
+                        '<div class="of-dim">Trash: ' + (p.TrashFolders || []).map(function (t) { return '<code class="of-path">' + esc(t) + '</code>'; }).join(', ') + '</div>';
+                    var html = '';
+                    if (conflicts.length) {
+                        html += '<div class="of-inline-status of-error" role="alert"><strong>Cannot apply:</strong><ul class="of-list-plain">' + conflicts.map(function (c) { return '<li>' + esc(c.Code) + ': <code>' + esc(c.Path) + '</code> — ' + esc(c.Message) + '</li>'; }).join('') + '</ul></div>';
+                    }
+                    html += '<ul class="of-move-list">' + moves.map(function (m) {
+                        return '<li><div class="of-move"><code class="of-path">' + esc(m.Folder) + '</code><span class="of-move-arrow" aria-hidden="true">→</span><code class="of-path">' + esc(m.To) + '</code></div></li>';
+                    }).join('') + '</ul>';
+                    $('#OfStalePlanView').innerHTML = html;
+                    $('#OfStaleApply').disabled = conflicts.length > 0 || moves.length === 0;
+                    $('#OfStalePlanBox').hidden = false;
+                    setInline('#OfStalePlanStatus', '');
+                }
+                function showStaleResult(r) {
+                    var box = $('#OfStaleResult');
+                    var ok = r && !r.Error;
+                    var html = '<h3 class="of-h3">' + (ok ? 'Moved to trash' : 'Cleanup stopped') + '</h3>';
+                    if (r) {
+                        if (ok) {
+                            html += '<p>' + esc(r.Done) + ' steps done' + (r.Skipped ? ', ' + esc(r.Skipped) + ' skipped' : '') + '. A library scan was queued.' + (r.JournalId ? ' Undo is available in the Journal: <code>' + esc(r.JournalId) + '</code>' : '') + '</p>';
+                        } else {
+                            html += '<p class="of-inline-status of-error" role="alert">' + esc(r.Error || 'Unknown error') + (r.JournalId ? ' (partial run: <code>' + esc(r.JournalId) + '</code>)' : '') + '</p>';
+                        }
+                    }
+                    box.innerHTML = html;
+                    box.className = 'of-card of-result ' + (ok ? 'of-result-ok' : 'of-result-error');
+                    box.hidden = false;
+                    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+
+                function loadJournal(silent) {
+                    if (!silent) { setInline('#OfJournalStatus', 'Loading journal…'); }
+                    return api('Journal?limit=50').then(function (list) {
+                        state.journal = (list || []).filter(function (j) { return j.Kind !== 'links'; });
+                        if (!silent) { setInline('#OfJournalStatus', ''); }
+                        renderJournal();
+                    }).catch(function (e) {
+                        setInline('#OfJournalStatus', 'Could not load journal: ' + errorText(e), 'error');
+                    });
+                }
+                function renderJournal() {
+                    var rows = state.journal || [];
+                    var box = $('#OfJournal');
+                    if (!rows.length) {
+                        box.innerHTML = '<div class="of-empty-block">Nothing applied yet.</div>';
+                        return;
+                    }
+                    box.innerHTML = '<ul class="of-list">' + rows.map(function (j) {
+                        var canUndo = (j.Kind === 'organize' || j.Kind === 'cleanup') && !j.UndoneBy && j.Applied > 0;
+                        return '<li class="of-list-item of-journal-item" data-journal="' + esc(j.Id) + '">' +
+                            '<div class="of-journal-main"><span class="of-chip">' + esc(j.Kind) + '</span><span class="of-chip">' + esc(j.State) + '</span>' +
+                            '<span class="of-journal-title">' + esc(j.Title) + '</span>' +
+                            '<span class="of-dim">' + esc(new Date(j.StartedUtc).toLocaleString()) + ' · ' + esc(j.Applied) + ' steps' + (j.Failed ? ' · ' + esc(j.Failed) + ' failed' : '') + (j.UndoneBy ? ' · undone' : '') + '</span></div>' +
+                            '<div class="of-journal-actions">' + (canUndo ? '<button is="emby-button" type="button" class="of-undo-btn emby-button raised" data-undo="' + esc(j.Id) + '">Undo</button>' : '') + '</div>' +
+                            '<div class="of-confirm-slot"></div></li>';
+                    }).join('') + '</ul>';
+                    $$('#OfJournal .of-undo-btn').forEach(function (b) {
+                        b.addEventListener('click', function () {
+                            var li = b.closest('.of-journal-item');
+                            var slot = li.querySelector('.of-confirm-slot');
+                            slot.innerHTML = '<div class="of-confirm"><div class="of-confirm-text">Undo this run? Every completed step is reversed and a library scan is queued.</div><div class="of-actions-row"><button is="emby-button" type="button" class="emby-button raised button-submit of-confirm-undo">Confirm undo</button><button is="emby-button" type="button" class="emby-button raised of-cancel-undo">Cancel</button></div></div>';
+                            var confirmBtn = slot.querySelector('.of-confirm-undo');
+                            confirmBtn.addEventListener('click', function () {
+                                setBusy(confirmBtn, true);
+                                api('Organize/Undo/' + encodeURIComponent(b.getAttribute('data-undo')), 'POST').then(function (r) {
+                                    var msg = (r && r.Error)
+                                        ? 'Undo stopped: ' + r.Error + ' Undo can be retried.'
+                                        : 'Undone: ' + (r ? r.Done : 0) + ' steps. A library scan was queued.';
+                                    return Promise.all([loadJournal(true), loadCandidates(), loadStale()]).then(function () {
+                                        setInline('#OfJournalStatus', msg, (r && r.Error) ? 'error' : 'ok');
+                                    });
+                                }).catch(function (e) {
+                                    setInline('#OfJournalStatus', 'Undo failed: ' + errorText(e), 'error');
+                                }).finally(function () {
+                                    setBusy(confirmBtn, false);
+                                });
+                            });
+                            slot.querySelector('.of-cancel-undo').addEventListener('click', function () { slot.innerHTML = ''; });
+                        });
+                    });
+                }
+
+                function selectTab(name) {
+                    state.tab = name;
+                    ['organize', 'cleanup', 'settings', 'journal'].forEach(function (t) {
+                        var tab = $('#OfTab-' + t);
+                        var panel = $('#OfPanel-' + t);
+                        var on = t === name;
+                        if (tab) {
+                            tab.classList.toggle('is-active', on);
+                            tab.setAttribute('aria-selected', on ? 'true' : 'false');
+                            tab.setAttribute('tabindex', on ? '0' : '-1');
+                        }
+                        if (panel) {
+                            if (on) { panel.removeAttribute('hidden'); } else { panel.setAttribute('hidden', ''); }
+                        }
+                    });
+                    if (name === 'organize') { loadCandidates(); }
+                    else if (name === 'cleanup') { loadStale(); }
+                    else if (name === 'settings') { loadSettings(); }
+                    else if (name === 'journal') { loadJournal(); }
+                }
+
+                tabButtons.forEach(function (btn, idx) {
+                    btn.addEventListener('click', function () { selectTab(btn.getAttribute('data-tab')); });
+                    btn.addEventListener('keydown', function (e) {
+                        var next = null;
+                        if (e.key === 'ArrowRight') { next = tabButtons[(idx + 1) % tabButtons.length]; }
+                        else if (e.key === 'ArrowLeft') { next = tabButtons[(idx - 1 + tabButtons.length) % tabButtons.length]; }
+                        else if (e.key === 'Home') { next = tabButtons[0]; }
+                        else if (e.key === 'End') { next = tabButtons[tabButtons.length - 1]; }
+                        if (next) {
+                            e.preventDefault();
+                            next.focus();
+                            selectTab(next.getAttribute('data-tab'));
+                        }
+                    });
+                });
+
+                $('#OfRefreshAll').addEventListener('click', function () {
+                    setStatus('');
+                    loadHeaderStatus();
+                    if (state.tab === 'organize') { loadCandidates(); }
+                    else if (state.tab === 'cleanup') { $('#OfStaleResult').hidden = true; loadStale(); }
+                    else if (state.tab === 'settings') { loadSettings(); }
+                    else if (state.tab === 'journal') { loadJournal(); }
+                });
+                $('#OfRefreshCandidates').addEventListener('click', loadCandidates);
+                $('#OfRefreshStale').addEventListener('click', function () { $('#OfStaleResult').hidden = true; loadStale(); });
+                $('#OfRefreshJournal').addEventListener('click', function () { loadJournal(); });
+
+                $('#OfSearchBtn').addEventListener('click', function () {
+                    var a = state.analysis;
+                    if (!a) { return; }
+                    var name = ($('#OfSearchQuery').value || $('#OfTitle').value || '').trim();
+                    if (!name) { setInline('#OfAnalysisStatus', 'Enter a title to search metadata.', 'error'); return; }
+                    var year = num($('#OfYear').value);
+                    var q = 'Organize/Search?name=' + encodeURIComponent(name) + '&isMovie=' + (a.IsMovie ? 'true' : 'false') + (year !== null ? '&year=' + encodeURIComponent(year) : '');
+                    run($('#OfSearchBtn'), '#OfAnalysisStatus', function () {
+                        return api(q).then(function (hits) {
+                            if (!hits || !hits.length) {
+                                $('#OfHits').innerHTML = '<div class="of-empty-block">Nothing found.</div>';
+                                return;
+                            }
+                            $('#OfHits').innerHTML = '<ul class="of-list">' + hits.map(function (h, i) {
+                                return '<li class="of-list-item"><button type="button" class="of-hit" data-i="' + i + '"><span class="of-hit-title">' + esc(h.Title) + (h.Year ? ' (' + esc(h.Year) + ')' : '') + '</span>' +
+                                    '<span class="of-dim">' + esc(h.Provider) + ' · ' + esc(idsText(h.ProviderIds)) + '</span>' +
+                                    (h.Overview ? '<span class="of-dim">' + esc(String(h.Overview).substring(0, 220)) + '</span>' : '') + '</button></li>';
+                            }).join('') + '</ul>';
+                            $$('#OfHits .of-hit').forEach(function (el) {
+                                el.addEventListener('click', function () {
+                                    var h = hits[parseInt(el.getAttribute('data-i'), 10)];
+                                    $('#OfTitle').value = h.Title || '';
+                                    $('#OfYear').value = h.Year || '';
+                                    $('#OfIds').value = idsText(h.ProviderIds);
+                                    $('#OfSearchQuery').value = h.Title || '';
+                                    $('#OfIdsDetails').open = false;
+                                    setInline('#OfAnalysisStatus', 'Selected "' + (h.Title || '') + '". Review the mapping; use Update mapping to re-number files.', 'ok');
+                                });
+                            });
+                        });
+                    });
+                });
+
+                $('#OfRecalc').addEventListener('click', function () {
+                    var a = state.analysis;
+                    if (!a) { return; }
+                    var ids = parseIds($('#OfIds').value);
+                    var mode = currentMode();
+                    if (!a.IsMovie && mode !== 'default' && !Object.keys(ids).length) {
+                        setInline('#OfAnalysisStatus', 'Pick the series from metadata search or enter provider ids first.', 'error');
+                        return;
+                    }
+                    run($('#OfRecalc'), '#OfAnalysisStatus', function () {
+                        setInline('#OfAnalysisStatus', 'Updating mapping…');
+                        var p;
+                        if (a.IsMovie || mode === 'default') {
+                            p = api('Organize/Analyze', 'POST', { Root: a.Root, Stem: a.Stem || null });
+                        } else if (mode === 'absolute') {
+                            p = api('Organize/Absolute', 'POST', { SessionId: a.SessionId, ProviderIds: ids });
+                        } else {
+                            p = api('Organize/Titles', 'POST', { SessionId: a.SessionId, ProviderIds: ids });
+                        }
+                        return p.then(function (next) {
+                            if (!next) {
+                                setInline('#OfAnalysisStatus', 'This release is no longer available; refresh the candidate list.', 'error');
+                                return;
+                            }
+                            showAnalysis(next, true);
+                            setInline('#OfAnalysisStatus', 'Mapping updated.', 'ok');
+                        });
+                    });
+                });
+
+                $('#OfSource').addEventListener('change', function () {
+                    var a = state.analysis;
+                    if (!a || a.IsMovie) { return; }
+                    var sel = $('#OfSource');
+                    sel.disabled = true;
+                    api('Organize/Source', 'POST', { Root: a.Root, Provider: sel.value || null }).then(function () {
+                        setInline('#OfAnalysisStatus', 'Episode source saved for this release.', 'ok');
+                    }).catch(function (e) {
+                        setInline('#OfAnalysisStatus', 'Could not save episode source: ' + errorText(e), 'error');
+                    }).finally(function () {
+                        sel.disabled = false;
+                    });
+                });
+
+                $('#OfPlan').addEventListener('click', function () {
+                    var a = state.analysis;
+                    if (!a) { return; }
+                    var ids = parseIds($('#OfIds').value);
+                    if (!a.IsMovie && !Object.keys(ids).length) {
+                        setInline('#OfAnalysisStatus', 'Pick the series from metadata search or enter provider ids first.', 'error');
+                        return;
+                    }
+                    var body = {
+                        SessionId: a.SessionId,
+                        IsMovie: a.IsMovie,
+                        Title: ($('#OfTitle').value || '').trim(),
+                        Year: num($('#OfYear').value),
+                        ProviderIds: ids,
+                        Rows: collectRows(),
+                        TrashLeftovers: $('#OfTrashLeftovers').checked
+                    };
+                    run($('#OfPlan'), '#OfAnalysisStatus', function () {
+                        setInline('#OfAnalysisStatus', 'Building plan…');
+                        return api('Organize/Plan', 'POST', body).then(function (p) {
+                            setInline('#OfAnalysisStatus', '');
+                            if (!p) {
+                                setInline('#OfAnalysisStatus', 'The release session is gone; open the release again.', 'error');
+                                return;
+                            }
+                            renderPlan(p);
+                        });
+                    });
+                });
+
+                $('#OfApply').addEventListener('click', function () {
+                    var p = state.plan;
+                    if (!p) { return; }
+                    $('#OfApplyConfirmText').textContent = 'Move ' + (p.Moves || []).length + ' entries (' + p.Operations + ' steps). Nothing is overwritten; the run is journaled and can be undone from the Journal.';
+                    $('#OfApplyConfirm').hidden = false;
+                    $('#OfApplyConfirmBtn').focus();
+                });
+                $('#OfApplyCancelBtn').addEventListener('click', function () {
+                    $('#OfApplyConfirm').hidden = true;
+                    $('#OfApply').focus();
+                });
+                $('#OfApplyConfirmBtn').addEventListener('click', function () {
+                    var p = state.plan;
+                    if (!p) { return; }
+                    run($('#OfApplyConfirmBtn'), '#OfPlanStatus', function () {
+                        setInline('#OfPlanStatus', 'Applying…');
+                        return api('Organize/Apply', 'POST', { SessionId: p.SessionId, Hash: p.Hash }).then(function (r) {
+                            setInline('#OfPlanStatus', '');
+                            $('#OfApplyConfirm').hidden = true;
+                            showApplyResult(r);
+                            return Promise.all([loadCandidates(), loadJournal()]);
+                        });
+                    });
+                });
+
+                $('#OfStaleAll').addEventListener('change', function () {
+                    var checked = $('#OfStaleAll').checked;
+                    $$('.of-stale-box').forEach(function (cb) { cb.checked = checked; });
+                });
+                $('#OfStalePlan').addEventListener('click', function () {
+                    var paths = $$('.of-stale-box').filter(function (cb) { return cb.checked; }).map(function (cb) { return cb.value; });
+                    if (!paths.length) {
+                        setInline('#OfStaleStatus', 'Select at least one stale folder to move.', 'error');
+                        return;
+                    }
+                    $('#OfStaleResult').hidden = true;
+                    run($('#OfStalePlan'), '#OfStaleStatus', function () {
+                        return api('Cleanup/Plan', 'POST', { Paths: paths }).then(function (p) {
+                            state.stalePlan = p;
+                            renderStalePlan(p);
+                        });
+                    });
+                });
+                $('#OfStaleCancel').addEventListener('click', function () {
+                    $('#OfStalePlanBox').hidden = true;
+                    state.stalePlan = null;
+                    $('#OfStalePlan').focus();
+                });
+                $('#OfStaleApply').addEventListener('click', function () {
+                    var p = state.stalePlan;
+                    if (!p) { return; }
+                    run($('#OfStaleApply'), '#OfStalePlanStatus', function () {
+                        setInline('#OfStalePlanStatus', 'Moving to trash…');
+                        return api('Cleanup/Apply', 'POST', { SessionId: p.SessionId, Hash: p.Hash }).then(function (r) {
+                            setInline('#OfStalePlanStatus', '');
+                            $('#OfStalePlanBox').hidden = true;
+                            state.stalePlan = null;
+                            showStaleResult(r);
+                            return Promise.all([loadJournal(true), loadStale()]);
+                        });
+                    });
+                });
+
+                $('#OfSettingsForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    var btn = $('#OfSaveSettings');
+                    setBusy(btn, true);
+                    var p = state.config ? Promise.resolve(state.config) : ApiClient.getPluginConfiguration(PLUGIN_ID);
+                    p.then(function (c) {
+                        configFields.forEach(function (f) { var el = $('#' + f); if (el) { c[f] = el.value; } });
+                        configChecks.forEach(function (f) { var el = $('#' + f); if (el) { c[f] = el.checked; } });
+                        return ApiClient.updatePluginConfiguration(PLUGIN_ID, c);
+                    }).then(function (result) {
+                        setInline('#OfSettingsStatus', 'Settings saved.', 'ok');
+                        if (window.Dashboard && typeof Dashboard.processPluginConfigurationUpdateResult === 'function') {
+                            Dashboard.processPluginConfigurationUpdateResult(result);
+                        }
+                        return loadSettings();
+                    }).catch(function (e) {
+                        setInline('#OfSettingsStatus', 'Could not save settings: ' + errorText(e), 'error');
+                    }).finally(function () {
+                        setBusy(btn, false);
+                    });
+                });
+                $('#OfLinkNow').addEventListener('click', function () {
+                    run($('#OfLinkNow'), '#OfSettingsStatus', function () {
+                        return api('Links/Reconcile', 'POST').then(function () {
+                            setInline('#OfSettingsStatus', 'Link run queued. Refresh this page to see the result.', 'ok');
+                        });
+                    });
+                });
+
+                page.addEventListener('pageshow', function () {
+                    loadHeaderStatus();
+                    selectTab(state.tab || 'organize');
+                });
+            })();
+        </script>
+    </div>
+</body>
+</html>

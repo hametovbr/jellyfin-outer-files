@@ -78,6 +78,10 @@ public static class PlanValidator
             {
                 conflicts.Add(new Conflict(NoOpMove, move.Source, "Source and target are the same."));
             }
+            else if (op is MoveDirectory directoryMove && string.Equals(directoryMove.Source, directoryMove.Target, StringComparison.Ordinal))
+            {
+                conflicts.Add(new Conflict(NoOpMove, directoryMove.Source, "Source and target are the same."));
+            }
         }
 
         return conflicts;
@@ -104,6 +108,7 @@ public static class PlanValidator
     private static IEnumerable<string> Touched(Operation op) => op switch
     {
         MoveFile m => [m.Source, m.Target],
+        MoveDirectory m => [m.Source, m.Target],
         CreateSymlink l => [l.LinkPath],
         RemoveSymlink u => [u.LinkPath],
         CreateDirectory d => [d.Path],

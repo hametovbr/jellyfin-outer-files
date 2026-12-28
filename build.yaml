@@ -1,7 +1,7 @@
 name: "Outer Files"
 guid: "3dcc5bff-46c4-4ed9-aa71-67b520faee96"
 image: "thumb.png"
-version: "0.7.0.0"
+version: "0.8.0.0"
 targetAbi: "12.4.0.0"
 framework: "net10.0"
 overview: "Link tracks from sub folders, fix episode numbers of release names, organize releases"
@@ -20,6 +20,8 @@ artifacts:
   - "Jellyfin.Plugin.OuterFiles.dll"
   - "Jellyfin.Plugin.OuterFiles.Domain.dll"
 changelog: >
-  0.7.0: a movie lying loose in a library folder is a release: the organizer lists it, analyzes only the
-  files named after that video and moves it into "{Movie Title} ({Year})" with its sidecars; Analyze takes
-  the new Stem field. Also: a clear empty-state text.
+  0.8.0: stale-folder cleanup (metadata-only library folders move to .outer-files-trash with a journaled,
+  undoable plan; new MoveDirectory operation and /OuterFiles/Cleanup endpoints); one admin page with tabs
+  (Organize, Stale folders, Settings, Journal), search-first metadata selection, explicit numbering modes,
+  responsive file rows and inline confirmations; provider ids follow the release stem; source changes apply
+  to the next proposal and plan.

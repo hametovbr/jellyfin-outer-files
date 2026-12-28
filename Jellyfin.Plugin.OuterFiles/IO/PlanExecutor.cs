@@ -194,6 +194,28 @@ public sealed class PlanExecutor
                 File.Move(m.Source, m.Target, overwrite: false);
                 return true;
 
+            case MoveDirectory d:
+                // Already moved (a retried run after a partial one): the source is gone and the target is there.
+                if (!Exists(d.Source) && Directory.Exists(d.Target))
+                {
+                    return false;
+                }
+
+                if (!Exists(d.Source))
+                {
+                    throw new PreconditionException($"Source does not exist: {d.Source}");
+                }
+
+                if (!Directory.Exists(d.Source))
+                {
+                    throw new PreconditionException($"Source is not a directory: {d.Source}");
+                }
+
+                RequireParent(d.Target);
+                RequireFree(d.Target);
+                Directory.Move(d.Source, d.Target);
+                return true;
+
             case CreateSymlink l:
                 if (IsLinkTo(l.LinkPath, l.TargetPath))
                 {

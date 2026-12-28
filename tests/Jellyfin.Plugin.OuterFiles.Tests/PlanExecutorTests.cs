@@ -137,6 +137,49 @@ public sealed class PlanExecutorTests
     }
 
     [Fact]
+    public void MovesADirectoryAndUndoesIt()
+    {
+        using var tree = new TempTree();
+        tree.File("lib/Ghost/tvshow.nfo", "nfo");
+        tree.File("lib/Ghost/Season 01/season.nfo", "season");
+        var before = tree.Snapshot("_journals");
+        var (executor, journals) = Create(tree);
+
+        var plan = new Plan("cleanup", [
+            new CreateDirectory(tree.P("lib/.outer-files-trash"), "trash root"),
+            new CreateDirectory(tree.P("lib/.outer-files-trash/20260101T000000"), "trash run"),
+            new MoveDirectory(tree.P("lib/Ghost"), tree.P("lib/.outer-files-trash/20260101T000000/Ghost"), "stale"),
+        ]);
+
+        var result = executor.Apply(plan, "cleanup", [tree.P("lib")], CancellationToken.None);
+        Assert.True(result.Succeeded, result.Error);
+        Assert.Equal(3, result.Done);
+        Assert.False(Directory.Exists(tree.P("lib/Ghost")));
+        Assert.True(File.Exists(tree.P("lib/.outer-files-trash/20260101T000000/Ghost/Season 01/season.nfo")));
+        Assert.Equal("completed", journals.Read(result.JournalId!)!.State);
+
+        var undo = executor.Undo(result.JournalId!, [tree.P("lib")], CancellationToken.None);
+        Assert.True(undo.Succeeded, undo.Error);
+        Assert.Equal(before, tree.Snapshot("_journals"));
+    }
+
+    [Fact]
+    public void DirectoryMoveNeverOverwrites()
+    {
+        using var tree = new TempTree();
+        tree.File("lib/A/a.nfo");
+        tree.File("lib/B/b.nfo");
+        var (executor, _) = Create(tree);
+
+        var result = executor.Apply(new Plan("cleanup", [new MoveDirectory(tree.P("lib/A"), tree.P("lib/B"), "would overwrite")]), "cleanup", [tree.P("lib")], CancellationToken.None);
+
+        Assert.False(result.Succeeded);
+        Assert.Contains("already exists", result.Error);
+        Assert.True(File.Exists(tree.P("lib/A/a.nfo")));
+        Assert.True(File.Exists(tree.P("lib/B/b.nfo")));
+    }
+
+    [Fact]
     public void LinkStepsAreIdempotentAndNeverRemoveForeignFiles()
     {
         using var tree = new TempTree();

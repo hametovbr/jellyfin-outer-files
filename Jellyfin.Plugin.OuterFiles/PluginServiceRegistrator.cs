@@ -32,6 +32,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<NamingRulesService>();
         serviceCollection.AddSingleton<IMetadataSource, MetadataGateway>();
         serviceCollection.AddSingleton<OrganizeService>();
+        serviceCollection.AddSingleton<StaleFolderService>();
         serviceCollection.AddSingleton(sp => new ExportService(
             sp.GetRequiredService<ILibrarySource>(),
             sp.GetRequiredService<IMetadataSource>(),

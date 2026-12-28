@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.8.0.0
+
+- **Stale-folder cleanup.** A new tab lists top-level library folders that contain no media — only Jellyfin or
+  plugin metadata (`.nfo`, artwork, `.outer-files.json`) or nothing at all. Selected folders move to
+  `<library>/.outer-files-trash/<timestamp>/` through a journaled, undoable plan: a new `MoveDirectory`
+  operation, a stale-folder service, and `GET /OuterFiles/Cleanup/Stale`,
+  `POST /OuterFiles/Cleanup/Plan`, `POST /OuterFiles/Cleanup/Apply`. Unknown files make a folder non-stale;
+  the plugin never deletes anything. Cleanup runs appear in the Journal and can be undone.
+- **One admin page with tabs.** Settings, Organize, Stale folders and Journal now live in a single Material 3
+  layout (Jellyfin theme tokens, 600/840 px breakpoints, single column on compact widths, list-detail on
+  expanded). The separate main-menu Organize entry is gone; the single Outer Files entry opens the page.
+- **Organize UI.** Metadata search is first; clicking a hit fills the title, year and hidden provider ids.
+  Numbering is an explicit choice (As named / Absolute numbers / Match by titles) with one Update mapping
+  action. File rows are responsive cards instead of a fixed-width table; plan summary, conflicts, moves and
+  inline confirmation replace browser `alert`/`confirm` dialogs. Buttons disable while requests run.
+- **Provider ids fix.** The provider-id field is re-filled whenever the release key (`Root` + `Stem`) changes;
+  another loose movie in the same library folder no longer inherits the previous movie's ids.
+- **Episode source applies immediately.** Source changes are resolved from the release's `.outer-files.json`
+  on the next proposal, plan and title lookup without re-opening the release.
+
 ## 0.7.0.0
 
 - **Movies lying loose in a library folder.** A video that sits directly in a library folder, without a folder of

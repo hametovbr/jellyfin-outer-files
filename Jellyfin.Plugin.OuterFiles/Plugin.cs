@@ -53,14 +53,14 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
         {
             Name = "OuterFiles",
             DisplayName = "Outer Files",
-            EmbeddedResourcePath = string.Format(CultureInfo.InvariantCulture, "{0}.Configuration.configPage.html", GetType().Namespace),
+            EnableInMainMenu = true,
+            EmbeddedResourcePath = string.Format(CultureInfo.InvariantCulture, "{0}.Configuration.appPage.html", GetType().Namespace),
         },
         new PluginPageInfo
         {
             Name = "OuterFilesOrganize",
             DisplayName = "Outer Files: Organize",
-            EnableInMainMenu = true,
-            EmbeddedResourcePath = string.Format(CultureInfo.InvariantCulture, "{0}.Configuration.organizePage.html", GetType().Namespace),
+            EmbeddedResourcePath = string.Format(CultureInfo.InvariantCulture, "{0}.Configuration.appPage.html", GetType().Namespace),
         },
     ];
 
