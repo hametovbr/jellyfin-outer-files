@@ -1109,9 +1109,15 @@
                     });
                 });
 
-                page.addEventListener('pageshow', function () {
+                var booted = false;
+                function boot() {
+                    booted = true;
                     loadHeaderStatus();
                     selectTab(state.tab || 'organize');
+                }
+                page.addEventListener('pageshow', boot);
+                window.addEventListener('pageshow', function () {
+                    if (!booted) { boot(); }
                 });
             })();
         </script>

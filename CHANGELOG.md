@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1.0
+
+- **Page boot fallback.** The single Outer Files page initialises from the Jellyfin page `pageshow` event
+  and from a standard `window` `pageshow` fallback, so it loads in embedded page loaders that only emit the
+  window event. No behaviour change otherwise.
+
 ## 0.8.0.0
 
 - **Stale-folder cleanup.** A new tab lists top-level library folders that contain no media — only Jellyfin or
